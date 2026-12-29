@@ -1,0 +1,82 @@
+# Platform Index 1.0.0 · offline guide
+
+This internal candidate answers PI-001 for the frozen 2026-12-29 snapshot.
+It grants no trust, installation assurance or redistribution rights. In a fresh
+kit extraction run `python -I -B replay.py` with Python 3.11–3.13.
+No external packages or network are needed. Verify the archive digest from
+a separate delivery record first. Internal checksums detect accidental drift.
+
+For a checkout use Commons Engine 1.1.1 at
+a86b40ced8a6c064b47033a14bcfcbd16f16a35f on PYTHONPATH, then substitute
+`python -B tools/client.py` for `python -I -B replay.py` in queries.
+Pass one JSON object as the second argument or use a dash to read stdin.
+The following examples use PowerShell 7.3+.
+
+```powershell
+python -I -B replay.py find '{"query":"deb"}'
+python -I -B replay.py resolve '{"name":"Debian"}'
+python -I -B replay.py resolve '{"publisher":"Alpine","name":"aarch64"}'
+python -I -B replay.py inspect '{"id":"p7ec1"}'
+python -I -B replay.py compare '{"left":"pd900","right":"pa480"}'
+python -I -B replay.py successor '{"id":"pab32"}'
+python -I -B replay.py predecessor '{"id":"p018f"}'
+python -I -B replay.py releasedBy '{"day":20240916}'
+python -I -B replay.py available '{"id":"p7ec1","day":20261014}'
+python -I -B replay.py lifecycle '{"id":"pab32","day":20270101,"channel":"LTS","port":"amd64"}'
+python -I -B replay.py filter '{"requirements":[[["library","eq","musl"]]]}'
+python -I -B replay.py evaluate '{"id":"p4bb9","requirements":[[["taskCpu","eq","ARM64"]]],"environment":{"task.cpu":"ARM64","task.os":"LINUX","host.platform":"1.4.0","host.zone":"use1-az1"}}'
+```
+
+## Decision contracts and review boundaries
+
+| Operation | Question and decision | Adverse case and limit |
+| --- | --- | --- |
+| find | Substring discovery by query returns sorted IDs | Empty list is valid. A partial name cannot resolve identity. |
+| resolve | Exact ID, case-folded name or exact publisher port returns alternatives | Debian is ambiguous. Only Debian and Alpine port namespaces are supported. |
+| inspect | Retrieve by ID or unique alias with typed facts and claim IDs | A null field remains unknown. Sparse records have unresolved aggregate status. |
+| compare | Compare left and right field by field | Two missing values give null. Different loaders alone do not establish failure. |
+| successor | Follow documented immediate replacement | No transitive expansion or automatic upgrade |
+| predecessor | Reverse that same edge with the same evidence | Other relations have no inferred inverse |
+| releasedBy | Partition by inclusive release day | Undated records stay unresolved. |
+| available | Standard interval from release through end day inclusive | Unknown boundary cannot confirm support. Numeric YYYYMMDD must be a real date. |
+| lifecycle | Standard or LTS with exact ID and optional port | A missing transition or port list prevents LTS confirmation. Expiry cannot prove inability to run. |
+| filter | Partition by supplied paths and typed fields | Omitted fields impose no requirement. Invalid fields reject the request. |
+| evaluate | Check explicit requirements, independently assess the selected support profile and retain caller observation | A failed mandatory term defeats its path. Other paths remain available. No automatic host, image or guest substitution. |
+
+The first seven common reader operations in knowledge/knowledge.json use
+the shared interpreter. The separately installed Platform adapter adds exact
+publisher resolution, dynamic conjunctions and alternatives, version tuples,
+channel guards and layer-specific explanations. Static operations cannot
+express caller-sized paths or parse version components. No data chooses code.
+The public client accepts 1–1024 paths of 1–1024 ordered triples
+[field, operator, value] with all terms required per path. Use eq or ne for
+typed equality, contains for list membership, ge or lt for integers and
+versionAtLeast for equally long dotted unsigned numbers. Differing component
+counts are incomparable. Prereleases, placeholders and empty inputs are
+unsupported. Use inspect for available fields and schemas/domain/profiles.json
+for environment keys. Optional observation is succeeded, failed or untested.
+Support verdicts address only the named prerequisites. A different task family
+or translation mode contradicts that profile alone. Missing support rows remain
+unknown. No recommendation, runtime observation or physical device census.
+
+## Maintenance and replay
+
+Read export/platform.json for governed bindings, scopes, limitations and claims.
+Follow claim ID and revision through sces/records/dependency to the source,
+citation and the two verification records. Source body text is excluded.
+IDs are opaque. The shard is the first two hex digits after p. Keep IDs across
+renames, retain old names, allocate fresh IDs for splits or mergers and preserve
+all prior bindings. Append successor and disposition events for corrections.
+On withdrawal, remove active selection, append the SCES advisory and withhold
+all affected projections. Rebuild from a fresh selection and rerun both gates
+and independent review. Keep the original source, engine, report and kit
+together for historical replay. Never infer present trust from an old digest.
+
+Rebuild with `python tools/build.py` and verify with `python tools/build.py --check`.
+Review the operation cases against the new edition before refreshing hashes.
+Full gates use the pinned callers in .github/workflows. They need repository
+history and the external standards. Offline replay compares the distributed
+projection to the source records and exercises the frozen cases. It cannot
+reacquire sources or grant authority. Recheck by 2027-03-29 UTC or earlier on
+source change, dispute, withdrawal, altered inputs or interpreter change.
+There is no prior edition. Keep owner terms pending and upstream works excluded.

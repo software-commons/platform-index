@@ -104,7 +104,41 @@ class Platform:
                 return None, refs, row["id"], state
         return fact["value"], refs, row["id"], "missing or incomparable"
 
+    def requirements(self, requirements):
+        for branch in requirements:
+            for field, op, expected in branch:
+                kind = self.doc["schema"]["fields"].get(field)
+                if kind != ("strings" if op == "contains" else check(expected)):
+                    raise ValueError("unknown field or wrong requirement type")
+                if op == "contains" and check(expected) != "string":
+                    raise ValueError("membership needs a string")
+        return requirements
+
+    def lifecycle(self, id, day, channel="standard", port=None):
+        result = self.run("available", id=id, day=day)
+        if channel == "standard":
+            if port is not None:
+                raise ValueError("port filtering only applies to LTS")
+            return result
+        if channel != "LTS" or id not in self.records:
+            raise ValueError("select standard or LTS for an exact identity")
+        row = self.records[id]
+        end, refs, _, _ = self.fact(row, "ltsEnd")
+        ports, basis, _, _ = self.fact(row, "ltsPorts")
+        start = self.fact(row, "endDay")[0]
+        if port is not None and check(port) != "string":
+            raise ValueError("port must be a string")
+        # Absence of a transition date precludes confirming the LTS interval.
+        checks = [None if not end else day <= int(end.replace("-", "")),
+                  None if not start else day > start,
+                  None if not ports or not port else port in ports]
+        return dict(id=id, channel=channel, day=day, port=port, end=end, eligiblePorts=ports,
+                    evidence=sorted(set(refs + basis + self.fact(row, "endDay")[1])),
+                    verdict=outcome(group("all", checks)))
+
     def run(self, operation, **args):
+        if operation == "lifecycle":
+            return self.lifecycle(**args)
         if operation == "resolve":
             ids = self.resolve(**args)
             return dict(ids=ids, resolution="ambiguous" if len(ids) > 1 else "exact" if ids else "absent")
@@ -121,6 +155,7 @@ class Platform:
         return self.engine.run(operation, **args)
 
     def filter_rows(self, requirements):
+        self.requirements(requirements)
         groups = {s: [] for s in ("satisfied", "unknown", "contradicted")}
         for key, row in self.records.items():
             result = paths(requirements, lambda f: self.fact(row, f))
@@ -170,7 +205,7 @@ class Platform:
             environment = {}
         if type(environment) is not dict:
             raise ValueError("expected environment object")
-        decision = paths(requirements, lambda field: self.fact(row, field))
+        decision = paths(self.requirements(requirements), lambda field: self.fact(row, field))
         return dict(id=id, constraints=decision, support=self.support(row, environment),
                     userObservation=observation, deployment="unverified",
                     scope=row["label"], identity=self.engine.identity)

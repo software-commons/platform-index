@@ -4,7 +4,7 @@ Platform Index is intended to identify the environment in which a product can ex
 
 ## Development status
 
-This repository is in preparation for development. The descriptions and examples below describe intended scope; they do not assert that a dataset, implementation, research result, qualification process, or release exists.
+This internal candidate covers 17 identities with 27 reviewed claims. Read the [offline guide](docs/operations.md) for queries, limits and correction procedures. The [coverage register](registry/coverage/current.json) lists the bounded inventory. No release or redistribution license has been issued.
 
 ## Purpose
 
