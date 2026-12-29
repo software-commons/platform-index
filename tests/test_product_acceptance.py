@@ -35,7 +35,7 @@ class Acceptance(unittest.TestCase):
         self.assertFalse(match("9", "versionAtLeast", "10"))
 
     def test_invalid_dates(self):
-        for day in (19991231, 21010101, 20260230, 20250229, 21000229, 20260431,
+        for day in (19000229, 23000229, 20260230, 20250229, 21000229, 20260431,
                     20260001, 20260100, 20261301, 2026011, -20260101):
             raw = self.app.engine
             self.assertIsNone(raw.run("available", id="p7ec1", day=day)["value"])
@@ -55,6 +55,17 @@ class Acceptance(unittest.TestCase):
                     self.app.run(operation, requirements=[[[field, "eq", bad]]], **args)
         for day in (20000101, 20000229, 20240229, 20280229, 21001231):
             self.assertIs(self.app.run("available", id="p7ec1", day=day)["value"], False)
+
+    def test_extended_calendar(self):
+        for day in (10000101, 19991231, 21010101, 24000229, 99991231):
+            self.assertIsNone(self.app.engine.run("available", id="p7ec1", day=day)["value"])
+            self.assertIs(self.app.lifecycle("p7ec1", day)["value"], False)
+            group = "matched" if day >= 20241001 else "excluded"
+            self.assertIn("p7ec1", self.app.run("releasedBy", day=day)["value"][group])
+            self.assertEqual(self.app.assess("p7ec1", [[["releaseDay", "lt", day]]])
+                             ["constraints"]["verdict"], "satisfied" if day > 20241001 else "contradicted")
+        with self.assertRaises(ValueError):
+            self.app.run("releasedBy", day=24000229, unexpected=1)
 
     def test_standard_boundaries(self):
         for key, start, end in [("pab32", "2023-06-10", "2026-07-11"),

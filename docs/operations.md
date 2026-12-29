@@ -44,9 +44,9 @@ python -I -B replay.py evaluate '{"id":"p4bb9","requirements":[[["taskCpu","eq",
 | evaluate | Check explicit requirements, independently assess the selected support profile and retain caller observation | A failed mandatory term defeats its path. Other paths remain available. No automatic host, image or guest substitution. |
 
 See [acceptance evidence](acceptance.md) for source coverage and exact boundary decisions.
-All calendar inputs use real Gregorian days from 2000 through 2100 inclusive.
+The client accepts real Gregorian days with four-digit years 1000 through 9999. The raw reader calendar guard spans 2000 through 2100. Outside this range the client checks the date and evaluates the same interval expression with the shared interpreter.
 Use YYYYMMDD integers for day, releaseDay and endDay. Use YYYY-MM-DD strings
-for all date-valued text fields. Invalid and out-of-range days are rejected
+for all date-valued text fields. Invalid and non-eight-digit numeric dates are rejected
 by the client. The raw reader maps them to an unresolved value for available
 and the unresolved group for releasedBy. invalidCalendar is reserved for this
 purpose. A nonnumeric stored version cannot abort a different alternative.

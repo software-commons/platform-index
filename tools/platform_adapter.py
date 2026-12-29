@@ -15,8 +15,8 @@ def group(op, values):
 
 
 def calendar_day(value):
-    if type(value) is not int or not 20000101 <= value <= 21001231:
-        raise ValueError("expected YYYYMMDD in 2000 through 2100")
+    if type(value) is not int or not 10000101 <= value <= 99991231:
+        raise ValueError("expected an eight-digit YYYYMMDD")
     return date.fromisoformat(str(value))
 
 
@@ -176,6 +176,41 @@ class Platform:
                     evidence=sorted(set(refs + basis + schedule_refs + handover_refs + release_refs)),
                     verdict=outcome(group("all", list(checks.values()))))
 
+    def outside_calendar(self, operation, day, **args):
+        """Use the same interval expression after Gregorian validation in the adapter."""
+        rule = self.doc["rules"]["operations"][operation]
+        _, interval, _ = rule["expression"]["if"]
+        evidence = set(rule["evidence"])
+        missing = []
+        blocked = any(self.doc["evidence"][key]["status"] not in {"supported", "policy"}
+                      for key in evidence)
+
+        def decide(row):
+            def lookup(field):
+                value, basis, _, _ = self.fact(row, field)
+                evidence.update(basis)
+                if value is None:
+                    missing.append({"id": row["id"], "field": field})
+                return value
+            if blocked:
+                return None
+            return evaluate(interval, lookup, {"day": day})
+
+        if operation == "available":
+            if set(args) != {"id"}:
+                raise ValueError("expected id and day")
+            row = self.engine.run("inspect", **args)["value"]
+            answer = decide(row)
+        else:
+            if args:
+                raise ValueError("expected only day")
+            answer = {"matched": [], "unresolved": [], "excluded": []}
+            for key, row in sorted(self.records.items()):
+                answer[{True: "matched", False: "excluded", None: "unresolved"}[decide(row)]].append(key)
+        return dict(operation=operation, day=day, identity=self.engine.identity, value=answer,
+                    unknown=missing, status="unresolved" if missing or blocked else "unqualified",
+                    evidence=sorted(evidence), explanation="Gregorian adapter, inclusive calendar days")
+
     def run(self, operation, **args):
         if operation == "lifecycle":
             return self.lifecycle(**args)
@@ -190,6 +225,9 @@ class Platform:
             check(value)
             if name == "day":
                 calendar_day(value)
+        if operation in {"available", "releasedBy"} and "day" in args:
+            if not 20000101 <= args["day"] <= 21001231:
+                return self.outside_calendar(operation, **args)
         return self.engine.run(operation, **args)
 
     def filter_rows(self, requirements):
