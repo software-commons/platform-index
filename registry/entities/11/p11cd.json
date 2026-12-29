@@ -1,0 +1,1 @@
+{"bindings":[{"aliases":["Sequoia"],"claim":{"id":"c-p11cd-apple","kind":"claim","revision":1},"fields":{"os":"macOS","released":"2024-09-16","version":"15"},"links":[],"scope":{"edition":"apple-20261229","publisher":"Apple"}}],"id":"p11cd","kind":"release","label":"macOS Sequoia 15"}

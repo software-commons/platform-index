@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "p504e",
+  "label": "HyperKit",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "docker",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

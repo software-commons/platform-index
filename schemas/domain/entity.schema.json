@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bindings": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "claim": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "const": "claim"
+              },
+              "revision": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision"
+            ],
+            "type": "object"
+          },
+          "fields": {
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "abi": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "alangName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "build": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "callingConvention": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "channel": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "dataModel": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "debianName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "deprecated": {
+                "type": "boolean"
+              },
+              "distribution": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "edition": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "exception": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "excludedZone": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "format": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "guestCpu": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "guestOS": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "hostCpu": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "hostOS": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "instructionSet": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "integerRegisters": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "integratedFrom": {
+                "type": "integer"
+              },
+              "intelGuestInstall": {
+                "type": "boolean"
+              },
+              "isa": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "library": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "loader": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ltsEnd": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ltsPorts": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "ltsReduced": {
+                "type": "boolean"
+              },
+              "machine": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minimumHost": {
+                "type": "integer"
+              },
+              "minimumMemoryGB": {
+                "type": "integer"
+              },
+              "minimumPlatform": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "mode": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "monitoringOptions": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "os": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "port": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "processPort": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "registerBits": {
+                "type": "integer"
+              },
+              "released": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "rosetta": {
+                "type": "boolean"
+              },
+              "supportEnd": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "taskCpu": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "taskFamily": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "version": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "zone": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "links": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "relation": {
+                  "const": "successor"
+                }
+              },
+              "required": [
+                "id",
+                "relation"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "required": [
+              "publisher",
+              "edition"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "claim",
+          "aliases",
+          "links",
+          "scope",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^p[0-9a-f]{4,32}$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "interface",
+        "isa",
+        "release",
+        "target",
+        "vmm"
+      ]
+    },
+    "label": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "label",
+    "bindings"
+  ],
+  "type": "object"
+}

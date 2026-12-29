@@ -1,0 +1,23 @@
+{
+  "disposition": "admitted",
+  "entity": "p15c4",
+  "label": "AArch64",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "debian",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "alang",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "arm",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

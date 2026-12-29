@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "p018f",
+  "label": "Debian 13",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "trix",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

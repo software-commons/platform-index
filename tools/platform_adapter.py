@@ -1,0 +1,176 @@
+"""Platform adapter for layered requirements and conditional support rows."""
+import re
+from datetime import date
+from commons_engine.expressions import evaluate
+from build import check
+
+
+def group(op, values):
+    if not values or len(values) > 1024:
+        raise ValueError("expected 1..1024 terms")
+    if len(values) > 256:
+        values = [group(op, values[n:n+256]) for n in range(0, len(values), 256)]
+    return evaluate({op: [{"field": str(i)} for i in range(len(values))]},
+                    lambda i: values[int(i)], {})
+
+
+def version(value):
+    if not isinstance(value, str) or not re.fullmatch(r"(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){0,3}", value):
+        raise ValueError("expected a dotted numeric version")
+    return tuple(map(int, value.split(".")))
+
+
+def match(actual, op, expected):
+    if op not in {"eq", "ne", "ge", "lt", "versionAtLeast", "contains"}:
+        raise ValueError("unsupported comparison")
+    kind = check(expected)
+    if op == "versionAtLeast":
+        version(expected)
+    if op in {"ge", "lt"} and kind != "integer":
+        raise ValueError("integer comparison required")
+    if actual is None:
+        return None
+    actual_kind = check(actual)
+    if op == "contains":
+        if (actual_kind, kind) != ("strings", "string"):
+            raise ValueError("expected list membership")
+        return expected in actual
+    if kind != actual_kind:
+        raise ValueError("incompatible types")
+    if op == "versionAtLeast":
+        a, b = version(actual), version(expected)
+        return a >= b if len(a) == len(b) else None
+    if op == "ne":
+        return actual != expected
+    left, right = {"const": actual}, {"const": expected}
+    expr = {"lte": [right, left]} if op == "ge" else {op: [left, right]}
+    return evaluate(expr, None, {})
+
+
+def outcome(result):
+    return {True: "satisfied", False: "contradicted", None: "unknown"}[result]
+
+
+def paths(alternatives, lookup):
+    if type(alternatives) is not list:
+        raise ValueError("expected alternative paths")
+    details, results = [], []
+    for path in alternatives:
+        if type(path) is not list:
+            raise ValueError("expected mandatory terms")
+        terms, answers = [], []
+        for term in path:
+            if type(term) is not list or len(term) != 3:
+                raise ValueError("expected [field, operator, required]")
+            field, op, expected = term
+            actual, refs, layer, state = lookup(field)
+            answer = match(actual, op, expected)
+            terms.append(dict(field=field, layer=layer, actual=actual, required=expected,
+                              role="mandatory", rule=op, evidence=refs, verdict=outcome(answer),
+                              reason=state if answer is None else "match" if answer else "different"))
+            answers.append(answer)
+        result = group("all", answers)
+        results.append(result)
+        details.append(dict(verdict=outcome(result), constraints=terms))
+    return dict(verdict=outcome(group("any", results)), paths=details)
+
+
+class Platform:
+    def __init__(self, engine, doc, profiles):
+        self.engine, self.doc, self.profiles = engine, doc, profiles
+        self.records = {r["id"]: r for r in doc["records"]}
+
+    def resolve(self, name, publisher=None):
+        if check(name) != "string":
+            raise ValueError("expected a name")
+        if publisher is not None:
+            if publisher not in self.profiles["namespaces"]:
+                raise ValueError("unsupported publisher")
+            field = self.profiles["namespaces"][publisher]
+            return [k for k, r in self.records.items() if self.fact(r, field)[0] == name]
+        if name in self.records:
+            return [name]
+        return sorted(k for k, r in self.records.items()
+                      if name.casefold() in {s.casefold() for s in [r["label"], *r["aliases"]]})
+
+    def fact(self, row, field):
+        if field not in row["facts"]:
+            raise ValueError("unknown field " + str(field))
+        fact = row["facts"][field]
+        refs = fact["evidence"]
+        for cid in refs:
+            state = self.doc["evidence"][cid]["status"]
+            if state not in {"supported", "policy"}:
+                return None, refs, row["id"], state
+        return fact["value"], refs, row["id"], "missing or incomparable"
+
+    def run(self, operation, **args):
+        if operation == "resolve":
+            ids = self.resolve(**args)
+            return dict(ids=ids, resolution="ambiguous" if len(ids) > 1 else "exact" if ids else "absent")
+        if operation == "evaluate":
+            return self.assess(**args)
+        if operation == "filter":
+            return self.filter_rows(**args)
+        for name, value in args.items():
+            check(value)
+            if name == "day":
+                if type(value) is not int or len(str(value)) != 8:
+                    raise ValueError("expected YYYYMMDD")
+                date.fromisoformat(str(value))
+        return self.engine.run(operation, **args)
+
+    def filter_rows(self, requirements):
+        groups = {s: [] for s in ("satisfied", "unknown", "contradicted")}
+        for key, row in self.records.items():
+            result = paths(requirements, lambda f: self.fact(row, f))
+            groups[result["verdict"]].append(key)
+        return groups
+
+    def support(self, row, environment):
+        profile = self.profiles["targets"].get(row["id"])
+        if profile is None:
+            if environment:
+                raise ValueError("no published support profile")
+            return dict(verdict="unknown", reason="no documented matrix")
+        if environment.keys() - set(profile["inputs"]):
+            raise ValueError("unknown environment key")
+        for key, value in environment.items():
+            if check(value) != profile["inputs"][key]:
+                raise ValueError("invalid environment value")
+        if "host.zone" in environment and not re.fullmatch("[a-z]+[0-9]+-az[0-9]+", environment["host.zone"]):
+            raise ValueError("expected an AWS availability zone ID")
+        answers, components = [], []
+        for branch in profile["paths"]:
+            terms, values = [], []
+            for key, op, field in branch:
+                actual = environment.get(key)
+                basis = field["basis"] if isinstance(field, dict) else field
+                expected, refs, _, reason = self.fact(row, basis)
+                if isinstance(field, dict) and expected is not None:
+                    expected = field["literal"]
+                value = match(actual, op, expected) if expected is not None else None
+                values.append(value)
+                terms.append(dict(field=key, layer=key.split(".")[0], actual=actual,
+                                  required=expected, evidence=refs, role="prerequisite", rule=op,
+                                  verdict=outcome(value), reason=reason if value is None else outcome(value)))
+            answer = group("all", values)
+            components.append(dict(verdict=outcome(answer), constraints=terms))
+            answers.append(answer)
+        return dict(verdict=outcome(group("any", answers)), paths=components,
+                    scope=profile["scope"], exhaustive=False)
+
+    def assess(self, id, requirements, environment=None, observation="untested"):
+        if id not in self.records:
+            raise ValueError("use resolve to select a stable ID")
+        if observation not in ("untested", "succeeded", "failed"):
+            raise ValueError("invalid observation")
+        row = self.records[id]
+        if environment is None:
+            environment = {}
+        if type(environment) is not dict:
+            raise ValueError("expected environment object")
+        decision = paths(requirements, lambda field: self.fact(row, field))
+        return dict(id=id, constraints=decision, support=self.support(row, environment),
+                    userObservation=observation, deployment="unverified",
+                    scope=row["label"], identity=self.engine.identity)

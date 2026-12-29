@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "p3a42",
+  "label": "Intel binary translation in ARM Linux",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "ros",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

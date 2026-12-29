@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "claims": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "directRelationships": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "fields": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "sourceEditions": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "subjects": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "cutoff",
+    "method",
+    "subjects",
+    "claims",
+    "sourceEditions",
+    "fields",
+    "directRelationships",
+    "register",
+    "gaps"
+  ],
+  "type": "object"
+}

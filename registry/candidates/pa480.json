@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "pa480",
+  "label": "Alpine 3.20 x86_64 musl",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "musl",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

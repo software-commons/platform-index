@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "pe913",
+  "label": "System V AMD64 Linux LP64",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "sysv",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

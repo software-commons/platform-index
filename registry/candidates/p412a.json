@@ -1,0 +1,18 @@
+{
+  "disposition": "admitted",
+  "entity": "p412a",
+  "label": "x86-64",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "debian",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "alang",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "pab32",
+  "label": "Debian 12",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "book",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

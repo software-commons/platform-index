@@ -1,0 +1,1 @@
+{"bindings":[{"aliases":[],"claim":{"id":"c-p504e-docker","kind":"claim","revision":1},"fields":{"deprecated":true,"hostCpu":"Intel"},"links":[],"scope":{"direction":"Mac-to-VM","edition":"docker-20261229","publisher":"Docker"}}],"id":"p504e","kind":"vmm","label":"HyperKit"}

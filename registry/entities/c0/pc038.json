@@ -1,0 +1,1 @@
+{"bindings":[{"aliases":[],"claim":{"id":"c-pc038-docker","kind":"claim","revision":1},"fields":{"minimumMemoryGB":4,"rosetta":false},"links":[],"scope":{"direction":"Mac-to-VM","edition":"docker-20261229","publisher":"Docker"}}],"id":"pc038","kind":"vmm","label":"Docker VMM on Mac"}

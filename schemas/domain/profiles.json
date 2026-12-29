@@ -1,0 +1,148 @@
+{
+  "namespaces": {
+    "Debian": "debianName",
+    "Alpine": "alangName"
+  },
+  "targets": {
+    "p4bb9": {
+      "scope": "AWS ECS Fargate ARM64-specific requirements only. Other zones are not guaranteed available.",
+      "inputs": {
+        "task.cpu": "string",
+        "task.os": "string",
+        "host.platform": "string",
+        "host.zone": "string"
+      },
+      "paths": [
+        [
+          [
+            "task.cpu",
+            "eq",
+            "taskCpu"
+          ],
+          [
+            "task.os",
+            "eq",
+            "taskFamily"
+          ],
+          [
+            "host.platform",
+            "versionAtLeast",
+            "minimumPlatform"
+          ],
+          [
+            "host.zone",
+            "ne",
+            "excludedZone"
+          ]
+        ]
+      ]
+    },
+    "p3a42": {
+      "scope": "Apple Virtualization Intel translation capability only. Guest configuration still required.",
+      "inputs": {
+        "host.os": "string",
+        "host.cpu": "string",
+        "host.major": "integer",
+        "guest.cpu": "string",
+        "guest.os": "string",
+        "process.port": "string",
+        "process.mode": "string",
+        "host.rosetta": "boolean"
+      },
+      "paths": [
+        [
+          [
+            "host.os",
+            "eq",
+            "hostOS"
+          ],
+          [
+            "host.cpu",
+            "eq",
+            "hostCpu"
+          ],
+          [
+            "host.major",
+            "ge",
+            "minimumHost"
+          ],
+          [
+            "guest.cpu",
+            "eq",
+            "guestCpu"
+          ],
+          [
+            "guest.os",
+            "eq",
+            "guestOS"
+          ],
+          [
+            "process.port",
+            "eq",
+            "processPort"
+          ],
+          [
+            "process.mode",
+            "eq",
+            "mode"
+          ],
+          [
+            "host.major",
+            "ge",
+            "integratedFrom"
+          ]
+        ],
+        [
+          [
+            "host.os",
+            "eq",
+            "hostOS"
+          ],
+          [
+            "host.cpu",
+            "eq",
+            "hostCpu"
+          ],
+          [
+            "host.major",
+            "ge",
+            "minimumHost"
+          ],
+          [
+            "guest.cpu",
+            "eq",
+            "guestCpu"
+          ],
+          [
+            "guest.os",
+            "eq",
+            "guestOS"
+          ],
+          [
+            "process.port",
+            "eq",
+            "processPort"
+          ],
+          [
+            "process.mode",
+            "eq",
+            "mode"
+          ],
+          [
+            "host.major",
+            "lt",
+            "integratedFrom"
+          ],
+          [
+            "host.rosetta",
+            "eq",
+            {
+              "basis": "integratedFrom",
+              "literal": true
+            }
+          ]
+        ]
+      ]
+    }
+  }
+}
