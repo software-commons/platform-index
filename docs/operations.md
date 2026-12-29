@@ -3,7 +3,7 @@
 This internal candidate answers PI-001 for the frozen 2026-12-29 snapshot.
 It grants no trust, installation assurance or redistribution rights. In a fresh
 kit extraction run `python -I -B replay.py` with Python 3.11–3.13.
-No external packages or network are needed. Verify the archive digest from
+Run `python -I -B replay.py rehearse` for the Runtime, Integration, Observation and Atlas projections and dated support transition. No external packages or network are needed. Verify the archive digest from
 a separate delivery record first. Internal checksums detect accidental drift.
 
 For a checkout use Commons Engine 1.1.1 at
@@ -43,15 +43,15 @@ python -I -B replay.py evaluate '{"id":"p4bb9","requirements":[[["taskCpu","eq",
 | filter | Partition by supplied paths and typed fields | Omitted fields impose no requirement. Invalid fields reject the request. |
 | evaluate | Check explicit requirements, independently assess the selected support profile and retain caller observation | A failed mandatory term defeats its path. Other paths remain available. No automatic host, image or guest substitution. |
 
-The first seven common reader operations in knowledge/knowledge.json use
+The seven common reader operations in knowledge/knowledge.json use
 the shared interpreter. The separately installed Platform adapter adds exact
 publisher resolution, dynamic conjunctions and alternatives, version tuples,
 channel guards and layer-specific explanations. Static operations cannot
 express caller-sized paths or parse version components. No data chooses code.
-The public client accepts 1–1024 paths of 1–1024 ordered triples
+Each query must fit within 1 MiB of UTF-8 including whitespace. Within that budget the client accepts 1–1024 paths of 1–1024 ordered triples
 [field, operator, value] with all terms required per path. Use eq or ne for
 typed equality, contains for list membership, ge or lt for integers and
-versionAtLeast for equally long dotted unsigned numbers. Differing component
+versionAtLeast for one to four dotted unsigned decimal components of one to nine digits each, with no leading zeros except zero itself. Differing component
 counts are incomparable. Prereleases, placeholders and empty inputs are
 unsupported. Use inspect for available fields and schemas/domain/profiles.json
 for environment keys. Optional observation is succeeded, failed or untested.

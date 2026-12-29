@@ -15,9 +15,13 @@ def replay():
         raise SystemExit("Kit checksum or member mismatch")
     sys.path[:0] = [str(root / "reader"), str(root / "tools")]
     import client
+    if sys.argv[1:] == ["rehearse"]:
+        from rehearse import rehearse
+        print(json.dumps(rehearse(client.open_index()), sort_keys=True))
+        return 0
     if len(sys.argv) > 1:
         return client.main(sys.argv[1:])
-    tests = unittest.defaultTestLoader.discover(str(root / "tests"), pattern="test_product.py")
+    tests = unittest.defaultTestLoader.discover(str(root / "tests"), pattern="test_product*.py")
     if not tests.countTestCases():
         raise SystemExit("No product tests")
     return int(not unittest.TextTestRunner(verbosity=2).run(tests).wasSuccessful())

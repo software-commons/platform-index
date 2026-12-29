@@ -115,6 +115,8 @@ class Platform:
         return requirements
 
     def lifecycle(self, id, day, channel="standard", port=None):
+        if id not in self.records:
+            raise ValueError("lifecycle requires an exact ID")
         result = self.run("available", id=id, day=day)
         if channel == "standard":
             if port is not None:
@@ -209,3 +211,30 @@ class Platform:
         return dict(id=id, constraints=decision, support=self.support(row, environment),
                     userObservation=observation, deployment="unverified",
                     scope=row["label"], identity=self.engine.identity)
+
+
+def matrix(pair, included, excluded=(), *, exhaustive=False, applicable=True):
+    """Evaluate complete rows in a single scope. Never multiply column sets."""
+    if type(applicable) is not bool or type(exhaustive) is not bool:
+        raise ValueError("matrix flags must be boolean")
+    if not pair or not isinstance(pair, (tuple, list)):
+        raise ValueError("empty matrix query")
+    for row in [pair, *included, *excluded]:
+        if len(row) != len(pair):
+            raise ValueError("inconsistent matrix width")
+        for value in row:
+            if check(value) != "string":
+                raise ValueError("matrix keys must be strings")
+    yes = any(tuple(pair) == tuple(row) for row in included)
+    no = any(tuple(pair) == tuple(row) for row in excluded)
+    if not applicable:
+        verdict, reason = "unknown", "outside scope"
+    elif yes and no:
+        verdict, reason = "conflicting", "opposing rows"
+    elif yes:
+        verdict, reason = "supported", "listed"
+    elif no or exhaustive:
+        verdict, reason = "excluded", "explicit" if no else "exhaustive omission"
+    else:
+        verdict, reason = "unknown", "open matrix"
+    return dict(verdict=verdict, reason=reason, exhaustive=exhaustive, pair=pair)

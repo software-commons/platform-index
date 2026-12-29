@@ -30,3 +30,23 @@ jobs:
         run: |
           python -B tools/build.py --check
           python -B -m unittest discover -s tests -v
+      - name: Validate governed entities, coverage and export schemas
+        run: |
+          python -m pip install attrs==26.1.0 jsonschema==4.10.3 pyrsistent==0.20.0
+          python -B - <<'PY'
+          from jsonschema import Draft202012Validator
+          import json
+          from pathlib import Path
+
+          for name, pattern in (("entity", "registry/entities/*/*.json"),
+                                ("coverage", "registry/coverage/**/*.json"),
+                                ("export", "export/platform.json")):
+              schema = json.loads(Path(f"schemas/domain/{name}.schema.json").read_bytes())
+              Draft202012Validator.check_schema(schema)
+              validator = Draft202012Validator(schema)
+              files = list(Path().glob(pattern))
+              if not files:
+                  raise ValueError(pattern)
+              for path in files:
+                  validator.validate(json.loads(path.read_bytes()))
+          PY
