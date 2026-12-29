@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "p366d",
+  "label": "Windows 11 on Arm x64 user application",
+  "method": "PI-001A",
+  "origins": [
+    {
+      "id": "emu",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

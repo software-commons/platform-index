@@ -4,7 +4,7 @@ Platform Index is intended to identify the environment in which a product can ex
 
 ## Development status
 
-This internal candidate covers 17 identities with 27 reviewed claims. Read the [offline guide](docs/operations.md) for queries, limits and correction procedures. The [coverage register](registry/coverage/current.json) lists the bounded inventory. No release or redistribution license has been issued.
+The 1.1.0 internal candidate covers 21 identities with 37 reviewed claims. See the [acceptance review](docs/acceptance.md) for the original failures, corrections and coverage. Read the [offline guide](docs/operations.md) for queries, limits and correction procedures. The [coverage register](registry/coverage/current.json) lists the bounded inventory. No release or redistribution license has been issued.
 
 ## Purpose
 

@@ -1,0 +1,1 @@
+{"bindings":[{"aliases":[],"claim":{"id":"c-p78ec-woa","kind":"claim","revision":1},"fields":{"deviceClass":"PC","hostCpu":"Arm64","hostOS":"Windows","mode":"native","processPort":"Arm64"},"links":[],"scope":{"direction":"host-to-process","edition":"woa-20261229","publisher":"Microsoft"}}],"id":"p78ec","kind":"target","label":"Windows on Arm native application"}

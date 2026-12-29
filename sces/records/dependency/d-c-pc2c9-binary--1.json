@@ -1,0 +1,1 @@
+{"basis":{"id":"binary","kind":"source","revision":1},"citation":{"locator":"data.tar ./lib/x86_64-linux-gnu/libc.so.6 ELF header bytes 0-19, PT_NOTE at 848 and 880, PT_INTERP at 1706768, release string at 1679296","modality":"descriptive"},"claim":{"id":"c-pc2c9-binary","kind":"claim","revision":1},"id":"d-c-pc2c9-binary","kind":"dependency","relation":"support","revision":1}

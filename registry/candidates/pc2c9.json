@@ -1,0 +1,18 @@
+{
+  "disposition": "admitted",
+  "entity": "pc2c9",
+  "label": "Debian bookworm amd64 libc6 2.36-9+deb12u15",
+  "method": "PI-001A",
+  "origins": [
+    {
+      "id": "pkg",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "binary",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

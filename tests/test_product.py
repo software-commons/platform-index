@@ -86,14 +86,14 @@ class Product(unittest.TestCase):
     def test_lifecycle(self):
         for day, result in [(20240930, False), (20241001, True), (20261013, True), (20261014, False)]:
             self.assertIs(self.app.lifecycle("p7ec1", day)["value"], result)
-        self.assertEqual(self.app.lifecycle("pab32", 20270101, "LTS", "amd64")["verdict"], "unknown")
+        self.assertEqual(self.app.lifecycle("pab32", 20270101, "LTS", "amd64")["verdict"], "satisfied")
         self.assertEqual(self.app.lifecycle("pab32", 20280701, "LTS", "amd64")["verdict"], "contradicted")
         with self.assertRaises(ValueError):
             self.app.lifecycle("p7ec1", 20260230)
         self.assertTrue(match("10", "versionAtLeast", "9"))
         self.assertIsNone(match("9.1", "versionAtLeast", "9"))
         with self.assertRaises(ValueError):
-            match("10-rc", "versionAtLeast", "9")
+            match("9", "versionAtLeast", "10-rc")
 
     def test_invalid(self):
         for key, kind in self.app.doc["schema"]["fields"].items():

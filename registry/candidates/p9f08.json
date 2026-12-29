@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "p9f08",
+  "label": "Docker Linux container on Arm64",
+  "method": "PI-001A",
+  "origins": [
+    {
+      "id": "multi",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

@@ -123,7 +123,7 @@ class Challenges(unittest.TestCase):
             self.assertEqual(main(["filter", "-"]), 1)
         self.assertIn("exceeds 1 MiB", out.getvalue())
         with self.assertRaises(ValueError):
-            match("1.04.0", "versionAtLeast", "1.4.0")
+            match("1.4.0", "versionAtLeast", "1.04.0")
 
     def test_extension(self):
         from build import ROOT, project, read

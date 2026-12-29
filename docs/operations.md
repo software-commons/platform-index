@@ -1,4 +1,4 @@
-# Platform Index 1.0.0 · offline guide
+# Platform Index 1.1.0 · offline guide
 
 This internal candidate answers PI-001 for the frozen 2026-12-29 snapshot.
 It grants no trust, installation assurance or redistribution rights. In a fresh
@@ -39,9 +39,18 @@ python -I -B replay.py evaluate '{"id":"p4bb9","requirements":[[["taskCpu","eq",
 | predecessor | Reverse that same edge with the same evidence | Other relations have no inferred inverse |
 | releasedBy | Partition by inclusive release day | Undated records stay unresolved. |
 | available | Standard interval from release through end day inclusive | Unknown boundary cannot confirm support. Numeric YYYYMMDD must be a real date. |
-| lifecycle | Standard or LTS with exact ID and optional port | A missing transition or port list prevents LTS confirmation. Expiry cannot prove inability to run. |
+| lifecycle | Standard or LTS with exact ID and optional port | Use both reported starts where they differ. A missing port list prevents LTS confirmation. Expiry cannot prove inability to run. |
 | filter | Partition by supplied paths and typed fields | Omitted fields impose no requirement. Invalid fields reject the request. |
 | evaluate | Check explicit requirements, independently assess the selected support profile and retain caller observation | A failed mandatory term defeats its path. Other paths remain available. No automatic host, image or guest substitution. |
+
+See [acceptance evidence](acceptance.md) for source coverage and exact boundary decisions.
+The client accepts real Gregorian days with four-digit years 1000 through 9999. The raw reader calendar guard spans 2000 through 2100. Outside this range the client checks the date and evaluates the same interval expression with the shared interpreter.
+Use YYYYMMDD integers for day, releaseDay and endDay. Use YYYY-MM-DD strings
+for all date-valued text fields. Invalid and non-eight-digit numeric dates are rejected
+by the client. The raw reader maps them to an unresolved value for available
+and the unresolved group for releasedBy. invalidCalendar is reserved for this
+purpose. A nonnumeric stored version cannot abort a different alternative.
+The versionAtLeast operator accepts version, minimumPlatform and libraryVersion.
 
 The seven common reader operations in knowledge/knowledge.json use
 the shared interpreter. The separately installed Platform adapter adds exact
@@ -51,9 +60,7 @@ express caller-sized paths or parse version components. No data chooses code.
 Each query must fit within 1 MiB of UTF-8 including whitespace. Within that budget the client accepts 1–1024 paths of 1–1024 ordered triples
 [field, operator, value] with all terms required per path. Use eq or ne for
 typed equality, contains for list membership, ge or lt for integers and
-versionAtLeast for one to four dotted unsigned decimal components of one to nine digits each, with no leading zeros except zero itself. Differing component
-counts are incomparable. Prereleases, placeholders and empty inputs are
-unsupported. Use inspect for available fields and schemas/domain/profiles.json
+versionAtLeast for one to four dotted unsigned decimal components of one to nine digits each, with no leading zeros except zero itself. Differing component counts and stored nonnumeric versions such as 24H2 are incomparable. Prereleases, placeholders and empty caller operands are unsupported. Use inspect for available fields and schemas/domain/profiles.json
 for environment keys. Optional observation is succeeded, failed or untested.
 Support verdicts address only the named prerequisites. A different task family
 or translation mode contradicts that profile alone. Missing support rows remain
@@ -79,4 +86,4 @@ history and the external standards. Offline replay compares the distributed
 projection to the source records and exercises the frozen cases. It cannot
 reacquire sources or grant authority. Recheck by 2027-03-29 UTC or earlier on
 source change, dispute, withdrawal, altered inputs or interpreter change.
-There is no prior edition. Keep owner terms pending and upstream works excluded.
+The 1.0.0 candidate remains available for historical replay. Keep owner terms pending and upstream works excluded.
