@@ -1,0 +1,78 @@
+{
+  "policy": "SCES-1.0",
+  "policy_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+  "repository": "software-commons/platform-index",
+  "mode": "index",
+  "predicates": {
+    "identity": {
+      "scope_dimensions": [
+        "publisher",
+        "edition"
+      ],
+      "categories": [
+        "documented",
+        "historical"
+      ],
+      "targeted_review": true
+    },
+    "instruction-set": {
+      "scope_dimensions": [
+        "publisher",
+        "edition",
+        "mode"
+      ],
+      "categories": [
+        "documented",
+        "normative"
+      ],
+      "targeted_review": true
+    },
+    "binary-interface": {
+      "scope_dimensions": [
+        "publisher",
+        "edition",
+        "architecture"
+      ],
+      "categories": [
+        "documented",
+        "normative"
+      ],
+      "targeted_review": true
+    },
+    "execution-layer": {
+      "scope_dimensions": [
+        "publisher",
+        "edition",
+        "direction"
+      ],
+      "categories": [
+        "documented"
+      ],
+      "targeted_review": true
+    },
+    "target-support": {
+      "scope_dimensions": [
+        "publisher",
+        "edition",
+        "matrix",
+        "channel"
+      ],
+      "categories": [
+        "documented"
+      ],
+      "targeted_review": true
+    },
+    "lifecycle": {
+      "scope_dimensions": [
+        "publisher",
+        "edition",
+        "channel"
+      ],
+      "categories": [
+        "documented",
+        "historical"
+      ],
+      "targeted_review": true
+    }
+  }
+}
