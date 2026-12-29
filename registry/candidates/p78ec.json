@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "p78ec",
+  "label": "Windows on Arm native application",
+  "method": "PI-001A",
+  "origins": [
+    {
+      "id": "woa",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

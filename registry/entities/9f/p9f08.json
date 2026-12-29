@@ -1,0 +1,1 @@
+{"bindings":[{"aliases":[],"claim":{"id":"c-p9f08-multi","kind":"claim","revision":1},"fields":{"hostCpu":"arm64","imagePlatform":"linux/amd64","kernelShared":true,"requiresEmulation":true},"links":[],"scope":{"direction":"host-to-container","edition":"multi-20261229","publisher":"Docker"}}],"id":"p9f08","kind":"target","label":"Docker Linux container on Arm64"}

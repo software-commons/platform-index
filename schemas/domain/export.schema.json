@@ -55,6 +55,13 @@
                       "minLength": 1,
                       "type": "string"
                     },
+                    "baselineFeatures": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "build": {
                       "minLength": 1,
                       "type": "string"
@@ -78,9 +85,16 @@
                     "deprecated": {
                       "type": "boolean"
                     },
+                    "deviceClass": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "distribution": {
                       "minLength": 1,
                       "type": "string"
+                    },
+                    "driverEmulation": {
+                      "type": "boolean"
                     },
                     "edition": {
                       "minLength": 1,
@@ -114,6 +128,14 @@
                       "minLength": 1,
                       "type": "string"
                     },
+                    "hostRelease": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "imagePlatform": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "instructionSet": {
                       "minLength": 1,
                       "type": "string"
@@ -135,7 +157,18 @@
                       "minLength": 1,
                       "type": "string"
                     },
+                    "isaLevel": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "kernelShared": {
+                      "type": "boolean"
+                    },
                     "library": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "libraryVersion": {
                       "minLength": 1,
                       "type": "string"
                     },
@@ -144,6 +177,10 @@
                       "type": "string"
                     },
                     "ltsEnd": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "ltsHandover": {
                       "minLength": 1,
                       "type": "string"
                     },
@@ -156,6 +193,10 @@
                     },
                     "ltsReduced": {
                       "type": "boolean"
+                    },
+                    "ltsScheduled": {
+                      "minLength": 1,
+                      "type": "string"
                     },
                     "machine": {
                       "minLength": 1,
@@ -182,7 +223,18 @@
                       },
                       "type": "array"
                     },
+                    "objectSha256": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "os": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "packageBytes": {
+                      "type": "integer"
+                    },
+                    "packageSha256": {
                       "minLength": 1,
                       "type": "string"
                     },
@@ -190,7 +242,14 @@
                       "minLength": 1,
                       "type": "string"
                     },
+                    "portsPending": {
+                      "type": "boolean"
+                    },
                     "processPort": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "processPrivilege": {
                       "minLength": 1,
                       "type": "string"
                     },
@@ -200,6 +259,9 @@
                     "released": {
                       "minLength": 1,
                       "type": "string"
+                    },
+                    "requiresEmulation": {
+                      "type": "boolean"
                     },
                     "rosetta": {
                       "type": "boolean"
@@ -213,6 +275,10 @@
                       "type": "string"
                     },
                     "taskFamily": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "userland": {
                       "minLength": 1,
                       "type": "string"
                     },
@@ -303,7 +369,7 @@
       "type": "object"
     },
     "schema": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "source": {
       "minLength": 1,

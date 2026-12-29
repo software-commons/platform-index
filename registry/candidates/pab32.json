@@ -2,8 +2,23 @@
   "disposition": "admitted",
   "entity": "pab32",
   "label": "Debian 12",
-  "method": "PI-001",
+  "method": "PI-001A",
   "origins": [
+    {
+      "id": "book",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "lts",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "handover",
+      "kind": "source",
+      "revision": 1
+    },
     {
       "id": "book",
       "kind": "source",

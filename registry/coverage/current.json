@@ -1,19 +1,24 @@
 {
-  "claims": 27,
-  "cutoff": "2026-12-29T22:35:49Z",
+  "claims": 37,
+  "cutoff": "2026-12-29T23:31:00Z",
   "directRelationships": 1,
-  "fields": 83,
+  "fields": 117,
   "gaps": [
     "No canonical Specification Index joins",
     "Unlisted builds, extensions, host kernels and observations remain unknown",
     "No completeness finding for publisher archives or all possible tuples"
   ],
-  "method": "research/v1/scope.md",
+  "method": "research/v1/acceptance.md",
   "register": {
     "p018f": {
       "claims": [
         {
           "id": "c-p018f-trix",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p018f-lts",
           "kind": "claim",
           "revision": 1
         }
@@ -25,12 +30,19 @@
           "id": "trix",
           "kind": "source",
           "revision": 1
+        },
+        {
+          "id": "lts",
+          "kind": "source",
+          "revision": 1
         }
       ],
       "questions": [
         "distribution",
         "ltsEnd",
         "ltsReduced",
+        "ltsScheduled",
+        "portsPending",
         "released",
         "supportEnd",
         "version"
@@ -141,6 +153,34 @@
       ],
       "subject": "AArch64"
     },
+    "p366d": {
+      "claims": [
+        {
+          "id": "c-p366d-emu",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "emu",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "driverEmulation",
+        "hostCpu",
+        "hostOS",
+        "hostRelease",
+        "mode",
+        "processPort",
+        "processPrivilege"
+      ],
+      "subject": "Windows 11 on Arm x64 user application"
+    },
     "p3a42": {
       "claims": [
         {
@@ -229,6 +269,11 @@
           "id": "c-p412a-alang",
           "kind": "claim",
           "revision": 1
+        },
+        {
+          "id": "c-p412a-sysv",
+          "kind": "claim",
+          "revision": 1
         }
       ],
       "decision": "independently-reviewed",
@@ -243,10 +288,16 @@
           "id": "alang",
           "kind": "source",
           "revision": 1
+        },
+        {
+          "id": "sysv",
+          "kind": "source",
+          "revision": 1
         }
       ],
       "questions": [
         "alangName",
+        "baselineFeatures",
         "debianName"
       ],
       "subject": "x86-64"
@@ -311,6 +362,32 @@
       ],
       "subject": "HyperKit"
     },
+    "p78ec": {
+      "claims": [
+        {
+          "id": "c-p78ec-woa",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "woa",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "deviceClass",
+        "hostCpu",
+        "hostOS",
+        "mode",
+        "processPort"
+      ],
+      "subject": "Windows on Arm native application"
+    },
     "p7ec1": {
       "claims": [
         {
@@ -350,6 +427,31 @@
       ],
       "subject": "Windows 11 Home 24H2"
     },
+    "p9f08": {
+      "claims": [
+        {
+          "id": "c-p9f08-multi",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "multi",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "hostCpu",
+        "imagePlatform",
+        "kernelShared",
+        "requiresEmulation"
+      ],
+      "subject": "Docker Linux container on Arm64"
+    },
     "pa480": {
       "claims": [
         {
@@ -382,6 +484,21 @@
           "id": "c-pab32-book",
           "kind": "claim",
           "revision": 1
+        },
+        {
+          "id": "c-pab32-lts",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-pab32-handover",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "end-pab32-book",
+          "kind": "claim",
+          "revision": 1
         }
       ],
       "decision": "independently-reviewed",
@@ -391,13 +508,31 @@
           "id": "book",
           "kind": "source",
           "revision": 1
+        },
+        {
+          "id": "lts",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "handover",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "book",
+          "kind": "source",
+          "revision": 1
         }
       ],
       "questions": [
         "distribution",
         "ltsEnd",
+        "ltsHandover",
         "ltsPorts",
+        "ltsScheduled",
         "released",
+        "supportEnd",
         "version"
       ],
       "subject": "Debian 12"
@@ -424,6 +559,49 @@
         "rosetta"
       ],
       "subject": "Docker VMM on Mac"
+    },
+    "pc2c9": {
+      "claims": [
+        {
+          "id": "c-pc2c9-pkg",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-pc2c9-binary",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "pkg",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "binary",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "abi",
+        "format",
+        "isa",
+        "isaLevel",
+        "library",
+        "libraryVersion",
+        "loader",
+        "objectSha256",
+        "os",
+        "packageBytes",
+        "packageSha256",
+        "userland"
+      ],
+      "subject": "Debian bookworm amd64 libc6 2.36-9+deb12u15"
     },
     "pc410": {
       "claims": [
@@ -551,6 +729,6 @@
       "subject": "Alpine Linux 3.20"
     }
   },
-  "sourceEditions": 23,
-  "subjects": 17
+  "sourceEditions": 30,
+  "subjects": 21
 }
