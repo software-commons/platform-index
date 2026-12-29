@@ -26,6 +26,15 @@ def rehearse(app):
         {"day": day, "windows": app.run("available", id="p7ec1", day=day)["value"],
          "debian": app.run("available", id="p018f", day=day)["value"]}
         for day in [20261013, 20261014]]
+    native = {"host.os": "Windows", "host.cpu": "Arm64", "process.port": "Arm64",
+              "process.mode": "native"}
+    emulated = {"host.os": "Windows", "host.cpu": "Arm64", "host.release": "11",
+                "process.port": "x64", "process.mode": "emulated", "process.privilege": "user"}
+    results["nativeOnly"] = {
+        label: app.run("evaluate", id=key, requirements=[[["mode", "eq", "native"]]], environment=env)
+        for label, key, env in [("native", "p78ec", native), ("emulated", "p366d", emulated),
+                                ("incomplete", target, base)]
+    }
     return results
 
 

@@ -143,6 +143,89 @@
           ]
         ]
       ]
+    },
+    "p78ec": {
+      "scope": "Windows on Arm native desktop app architecture only",
+      "inputs": {
+        "host.os": "string",
+        "host.cpu": "string",
+        "process.port": "string",
+        "process.mode": "string"
+      },
+      "paths": [
+        [
+          [
+            "host.os",
+            "eq",
+            "hostOS"
+          ],
+          [
+            "host.cpu",
+            "eq",
+            "hostCpu"
+          ],
+          [
+            "process.port",
+            "eq",
+            "processPort"
+          ],
+          [
+            "process.mode",
+            "eq",
+            "mode"
+          ]
+        ]
+      ]
+    },
+    "p366d": {
+      "scope": "Windows 11 on Arm x64 user applications only",
+      "inputs": {
+        "host.os": "string",
+        "host.cpu": "string",
+        "host.release": "string",
+        "process.port": "string",
+        "process.mode": "string",
+        "process.privilege": "string"
+      },
+      "paths": [
+        [
+          [
+            "host.os",
+            "eq",
+            "hostOS"
+          ],
+          [
+            "host.cpu",
+            "eq",
+            "hostCpu"
+          ],
+          [
+            "host.release",
+            "eq",
+            "hostRelease"
+          ],
+          [
+            "process.port",
+            "eq",
+            "processPort"
+          ],
+          [
+            "process.mode",
+            "eq",
+            "mode"
+          ],
+          [
+            "process.privilege",
+            "eq",
+            "processPrivilege"
+          ]
+        ]
+      ]
     }
-  }
+  },
+  "nonLinuxReleases": [
+    "Windows",
+    "iOS",
+    "macOS"
+  ]
 }

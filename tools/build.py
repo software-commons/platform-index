@@ -1,4 +1,5 @@
 """Deterministic SCIRS projection and per-binding export."""
+from calendar import monthrange
 import argparse
 import json
 import re
@@ -40,10 +41,32 @@ def check(value):
     return kind
 
 
+def valid_calendar():
+    """Compile closed month intervals to lazy decisions using only contract 1.0."""
+    day = {"input": "day"}
+    months = [(year * 10000 + month * 100 + 1,
+               year * 10000 + month * 100 + monthrange(year, month)[1])
+              for year in range(2000, 2101) for month in range(1, 13)]
+
+    def tree(rows):
+        if len(rows) == 1:
+            start, end = rows[0]
+            return {"all": [{"lte": [{"const": start}, day]}, {"lte": [day, {"const": end}]}]}
+        mid = len(rows) // 2
+        return {"if": [{"lt": [day, {"const": rows[mid][0]}]}, tree(rows[:mid]), tree(rows[mid:])]}
+
+    return tree(months)
+
+
+def calendar_guard(expression):
+    # Invalid days must never produce a decision, including a negative one.
+    return {"if": [valid_calendar(), expression, {"field": "invalidCalendar"}]}
+
+
 def project(entities, source, claims, selected):
     ledger = {POLICY: dict(status="policy", revision="1", locator="docs/operations.md")}
     rows = {}
-    schema = {"kind": "string", "releaseDay": "integer", "endDay": "integer"}
+    schema = {"invalidCalendar": "boolean", "kind": "string", "releaseDay": "integer", "endDay": "integer"}
     graph = {}
     for entity in sorted(entities, key=lambda e: e["id"]):
         key = entity["id"]
@@ -73,6 +96,8 @@ def project(entities, source, claims, selected):
                 if raw in fields:
                     fields[day] = int(date.fromisoformat(fields[raw]).strftime("%Y%m%d"))
             for field, value in fields.items():
+                if field == "invalidCalendar":
+                    raise ValueError("reserved calendar field")
                 kind = check(value)
                 if schema.setdefault(field, kind) != kind or field in facts:
                     raise ValueError("inconsistent or duplicate field " + field)
@@ -104,19 +129,19 @@ def project(entities, source, claims, selected):
     for relation in ("successor", "predecessor"):
         operation(relation, "traverse", "Direct " + relation + " links only.", relation=relation)
     since = {"lte": [{"field": "releaseDay"}, {"input": "day"}]}
-    operation("releasedBy", "filter", "Released by this inclusive calendar day (YYYYMMDD).",
-              inputs={"day": "integer"}, expression=since)
-    operation("available", "rule", "Within the standard support interval. Excludes extensions.",
+    operation("releasedBy", "filter", "Released by inclusive YYYYMMDD, years 2000 through 2100.",
+              inputs={"day": "integer"}, expression=calendar_guard(since))
+    operation("available", "rule", "Within the standard support interval. Years 2000 through 2100. Excludes extensions.",
               inputs={"day": "integer"}, output="boolean",
-              expression={"all": [since, {"lte": [{"input": "day"}, {"field": "endDay"}]}]})
-    doc = dict(contract="software-commons/1.0", dataset="platform-index", edition="1.0.0",
+              expression=calendar_guard({"all": [since, {"lte": [{"input": "day"}, {"field": "endDay"}]}]}))
+    doc = dict(contract="software-commons/1.0", dataset="platform-index", edition="1.1.0",
                source=source, requires=sorted({op["kind"] for op in ops.values()}),
-               schema=dict(id="platform/fields", edition="1.0.0", fields=schema),
+               schema=dict(id="platform/fields", edition="1.1.0", fields=schema),
                coverage=dict(scope="PI-001 release, interface and execution context inventory",
                              limitations=["Open world. Consult rich bindings for scope and exceptions."],
                              exclusions={"rank": "No universal preference", "install": "No run assurance",
                                          "compose": "Application responsibility"}),
-               rules=dict(edition="1.0.0", operations=ops), evidence=ledger, records=list(rows.values()))
+               rules=dict(edition="1.1.0", operations=ops), evidence=ledger, records=list(rows.values()))
     Engine(doc)
     return doc
 
@@ -140,7 +165,7 @@ def compile_index(root, selection):
     doc = project(entities, selection["source_commit"], claims, selected)
     return {"knowledge/knowledge.json": doc,
             "export/platform.json": dict(source=doc["source"], entities=entities, claims=claims,
-                                         ledger=doc["evidence"], schema="1.0.0")}
+                                         ledger=doc["evidence"], schema="1.1.0")}
 
 
 def main():
