@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "pc038",
+  "label": "Docker VMM on Mac",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "docker",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

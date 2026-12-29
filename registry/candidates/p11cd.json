@@ -1,0 +1,13 @@
+{
+  "disposition": "admitted",
+  "entity": "p11cd",
+  "label": "macOS Sequoia 15",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "apple",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

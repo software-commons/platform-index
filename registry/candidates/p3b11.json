@@ -1,0 +1,23 @@
+{
+  "disposition": "admitted",
+  "entity": "p3b11",
+  "label": "Windows x64",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "x64",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "model",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "pe",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"bindings":[{"aliases":[],"claim":{"id":"c-pa480-musl","kind":"claim","revision":1},"fields":{"distribution":"Alpine","library":"musl","loader":"/lib/ld-musl-x86_64.so.1","port":"x86_64","version":"3.20"},"links":[],"scope":{"architecture":"x86_64","edition":"musl-20261229","publisher":"Alpine"}}],"id":"pa480","kind":"interface","label":"Alpine 3.20 x86_64 musl"}

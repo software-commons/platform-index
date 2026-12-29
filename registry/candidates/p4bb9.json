@@ -1,0 +1,18 @@
+{
+  "disposition": "admitted",
+  "entity": "p4bb9",
+  "label": "ECS Fargate ARM64",
+  "method": "PI-001",
+  "origins": [
+    {
+      "id": "aws",
+      "kind": "source",
+      "revision": 1
+    },
+    {
+      "id": "fargate",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

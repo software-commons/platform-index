@@ -1,0 +1,556 @@
+{
+  "claims": 27,
+  "cutoff": "2026-12-29T22:35:49Z",
+  "directRelationships": 1,
+  "fields": 83,
+  "gaps": [
+    "No canonical Specification Index joins",
+    "Unlisted builds, extensions, host kernels and observations remain unknown",
+    "No completeness finding for publisher archives or all possible tuples"
+  ],
+  "method": "research/v1/scope.md",
+  "register": {
+    "p018f": {
+      "claims": [
+        {
+          "id": "c-p018f-trix",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "trix",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "distribution",
+        "ltsEnd",
+        "ltsReduced",
+        "released",
+        "supportEnd",
+        "version"
+      ],
+      "subject": "Debian 13"
+    },
+    "p02cf": {
+      "claims": [
+        {
+          "id": "c-p02cf-docker",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p02cf-settings",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "docker",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "settings",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "hostCpu",
+        "hostOS",
+        "processPort",
+        "rosetta"
+      ],
+      "subject": "Apple Virtualization framework"
+    },
+    "p11cd": {
+      "claims": [
+        {
+          "id": "c-p11cd-apple",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "apple",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "os",
+        "released",
+        "version"
+      ],
+      "subject": "macOS Sequoia 15"
+    },
+    "p15c4": {
+      "claims": [
+        {
+          "id": "c-p15c4-debian",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p15c4-alang",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p15c4-arm",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "debian",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "alang",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "arm",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "alangName",
+        "debianName",
+        "instructionSet",
+        "registerBits"
+      ],
+      "subject": "AArch64"
+    },
+    "p3a42": {
+      "claims": [
+        {
+          "id": "c-p3a42-ros",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "ros",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "guestCpu",
+        "guestOS",
+        "hostCpu",
+        "hostOS",
+        "integratedFrom",
+        "intelGuestInstall",
+        "minimumHost",
+        "mode",
+        "processPort"
+      ],
+      "subject": "Intel binary translation in ARM Linux"
+    },
+    "p3b11": {
+      "claims": [
+        {
+          "id": "c-p3b11-x64",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p3b11-model",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p3b11-pe",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "x64",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "model",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "pe",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "abi",
+        "callingConvention",
+        "dataModel",
+        "format",
+        "machine",
+        "port"
+      ],
+      "subject": "Windows x64"
+    },
+    "p412a": {
+      "claims": [
+        {
+          "id": "c-p412a-debian",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p412a-alang",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "debian",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "alang",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "alangName",
+        "debianName"
+      ],
+      "subject": "x86-64"
+    },
+    "p4bb9": {
+      "claims": [
+        {
+          "id": "c-p4bb9-aws",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p4bb9-fargate",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "aws",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "fargate",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "excludedZone",
+        "minimumPlatform",
+        "monitoringOptions",
+        "os",
+        "taskCpu",
+        "taskFamily"
+      ],
+      "subject": "ECS Fargate ARM64"
+    },
+    "p504e": {
+      "claims": [
+        {
+          "id": "c-p504e-docker",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "docker",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "deprecated",
+        "hostCpu"
+      ],
+      "subject": "HyperKit"
+    },
+    "p7ec1": {
+      "claims": [
+        {
+          "id": "c-p7ec1-win",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-p7ec1-build",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "win",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "build",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "build",
+        "channel",
+        "edition",
+        "os",
+        "released",
+        "supportEnd",
+        "version",
+        "zone"
+      ],
+      "subject": "Windows 11 Home 24H2"
+    },
+    "pa480": {
+      "claims": [
+        {
+          "id": "c-pa480-musl",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "musl",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "distribution",
+        "library",
+        "loader",
+        "port",
+        "version"
+      ],
+      "subject": "Alpine 3.20 x86_64 musl"
+    },
+    "pab32": {
+      "claims": [
+        {
+          "id": "c-pab32-book",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "book",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "distribution",
+        "ltsEnd",
+        "ltsPorts",
+        "released",
+        "version"
+      ],
+      "subject": "Debian 12"
+    },
+    "pc038": {
+      "claims": [
+        {
+          "id": "c-pc038-docker",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "docker",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "minimumMemoryGB",
+        "rosetta"
+      ],
+      "subject": "Docker VMM on Mac"
+    },
+    "pc410": {
+      "claims": [
+        {
+          "id": "c-pc410-ios",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "ios",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "os",
+        "released",
+        "version"
+      ],
+      "subject": "iOS 18"
+    },
+    "pd900": {
+      "claims": [
+        {
+          "id": "c-pd900-gnu",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-pd900-glibc",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "gnu",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "glibc",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "distribution",
+        "library",
+        "loader",
+        "port",
+        "version"
+      ],
+      "subject": "Debian 12 amd64 libc6"
+    },
+    "pe913": {
+      "claims": [
+        {
+          "id": "c-pe913-sysv",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "sysv",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "abi",
+        "dataModel",
+        "format",
+        "integerRegisters",
+        "isa",
+        "loader",
+        "os"
+      ],
+      "subject": "System V AMD64 Linux LP64"
+    },
+    "pfe28": {
+      "claims": [
+        {
+          "id": "c-pfe28-alpine",
+          "kind": "claim",
+          "revision": 1
+        },
+        {
+          "id": "c-pfe28-alife",
+          "kind": "claim",
+          "revision": 1
+        }
+      ],
+      "decision": "independently-reviewed",
+      "limitations": "Open world. No inference for other attributes or channels.",
+      "origins": [
+        {
+          "id": "alpine",
+          "kind": "source",
+          "revision": 1
+        },
+        {
+          "id": "alife",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "questions": [
+        "distribution",
+        "exception",
+        "library",
+        "released",
+        "supportEnd",
+        "version"
+      ],
+      "subject": "Alpine Linux 3.20"
+    }
+  },
+  "sourceEditions": 23,
+  "subjects": 17
+}
