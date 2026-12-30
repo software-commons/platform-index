@@ -4,7 +4,7 @@ Platform Index is intended to identify the environment in which a product can ex
 
 ## Development status
 
-The 1.1.0 internal candidate covers 21 identities with 37 reviewed claims. See the [acceptance review](docs/acceptance.md) for the original failures, corrections and coverage. Read the [offline guide](docs/operations.md) for queries, limits and correction procedures. The [coverage register](registry/coverage/current.json) lists the bounded inventory. No release or redistribution license has been issued.
+The 1.1.0 internal candidate covers 21 identities with 37 reviewed claims. See the [acceptance review](docs/acceptance.md) for the original failures, corrections and coverage. Read the [offline guide](docs/operations.md) for queries, limits and correction procedures. The [coverage register](registry/coverage/current.json) lists the bounded inventory. The internal kit remains unreleased and has no redistribution approval.
 
 ## Purpose
 
@@ -32,3 +32,7 @@ Keep typed OS and ISA identities. Exclude marketed products, deployment links an
 Future work should identify authoritative primary sources for each kind of claim, inspect exact editions and relevant passages, and record provenance, scope, conditions and reuse restrictions. Claims need stable identities and revisions, explicit evidence and independent verification; preserve conflicting evidence and distinguish unknown, untested and inapplicable from negative results. Explain discovery methods, coverage, exclusions and remaining gaps without implying completeness. Publish reproducible versioned outputs with immutable references and qualification evidence only when applicable gates have been satisfied.
 
 The [index policy](https://github.com/software-commons/.github/blob/main/docs/INDEX_POLICY.md), [index repository standard](https://github.com/software-commons/.github/blob/main/docs/standards/INDEX_REPOSITORY_STANDARD.md), and [evidence standard](https://github.com/software-commons/.github/blob/main/docs/standards/EVIDENCE_STANDARD.md) govern future work. SCES adoption is required before substantive research. This charter does not claim those controls have already been implemented or passed.
+
+## License and attribution
+
+For authorized original contributions in the source repository, Apache-2.0 covers code and tests. CC BY 4.0 covers data and documentation. Credit Software Commons Platform Index contributors and retain individual credits. See `LICENSE`, `LICENSE-DATA` and `NOTICE` at the corresponding repository revision. Existing grants and specific notices remain in effect. The internal kit contains separate Commons Engine notices.
