@@ -43,6 +43,17 @@ class Challenges(unittest.TestCase):
         self.assertEqual(matrix(pair, rows, exhaustive=True, applicable=False)["verdict"], "unknown")
         self.assertEqual(matrix(pair, rows + [pair], [pair])["verdict"], "conflicting")
 
+    def test_matrix_iterators_and_malformed_rows(self):
+        pair = ("A", "X")
+        self.assertEqual(matrix(pair, iter([pair]), exhaustive=True)["verdict"], "supported")
+        self.assertEqual(matrix(pair, [], iter([pair]))["verdict"], "excluded")
+        self.assertEqual(matrix(pair, iter([pair]), iter([pair]))["verdict"], "conflicting")
+        for bad in ("AX", {"A": 1, "X": 2}, ["A"], None):
+            with self.assertRaises(ValueError):
+                matrix(pair, iter([pair, bad]))
+            with self.assertRaises(ValueError):
+                matrix(pair, [pair], [bad])
+
     def test_execution(self):
         native = {"host.cpu": "Q", "host.kernel": "K", "process.cpu": "Q", "mode": "native"}
         translated = {"host.cpu": "Q", "host.kernel": "K", "process.cpu": "R",

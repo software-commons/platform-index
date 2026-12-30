@@ -109,7 +109,8 @@ class Platform:
         if field not in row["facts"]:
             raise ValueError("unknown field " + str(field))
         fact = row["facts"][field]
-        refs = fact["evidence"]
+        # Callers can edit returned explanations without changing future decisions.
+        refs = list(fact["evidence"])
         for cid in refs:
             state = self.doc["evidence"][cid]["status"]
             if state not in {"supported", "policy"}:
@@ -120,7 +121,8 @@ class Platform:
             family, sources, _, _ = self.fact(row, "os")
             if family in self.profiles.get("nonLinuxReleases", []):
                 return None, refs + sources, row["id"], "inapplicable"
-        return fact["value"], refs, row["id"], "missing or incomparable"
+        value = fact["value"]
+        return (list(value) if isinstance(value, list) else value), refs, row["id"], "missing or incomparable"
 
     def requirements(self, requirements):
         for branch in requirements:
@@ -295,14 +297,26 @@ def matrix(pair, included, excluded=(), *, exhaustive=False, applicable=True):
         raise ValueError("matrix flags must be boolean")
     if not pair or not isinstance(pair, (tuple, list)):
         raise ValueError("empty matrix query")
-    for row in [pair, *included, *excluded]:
-        if len(row) != len(pair):
+    def validate(row):
+        if not isinstance(row, (list, tuple)) or len(row) != len(pair):
             raise ValueError("inconsistent matrix width")
         for value in row:
             if check(value) != "string":
                 raise ValueError("matrix keys must be strings")
-    yes = any(tuple(pair) == tuple(row) for row in included)
-    no = any(tuple(pair) == tuple(row) for row in excluded)
+    validate(pair)
+    target = tuple(pair)
+
+    def listed(rows):
+        found = False
+        for row in rows:
+            # Consume each row once and validate even after a match.
+            validate(row)
+            if target == tuple(row):
+                found = True
+        return found
+
+    yes = listed(included)
+    no = listed(excluded)
     if not applicable:
         verdict, reason = "unknown", "outside scope"
     elif yes and no:

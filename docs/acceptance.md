@@ -20,6 +20,13 @@ specific audit regressions, test_product_oracle.py for independent cases,
 test_product_challenges.py for controlled fixtures and test_product.py for
 production and integrity tests.
 
+The adapter also checks repeated reads after callers edit a returned port
+list or evidence list. Those edits must leave subsequent support decisions
+and withdrawal checks unchanged. Matrix rows are lists or tuples of strings.
+Both positive and negative tables may be iterators. Every row is checked,
+including rows after a match. These are software regression cases only.
+They do not extend the reviewed inventory or qualify a new kit.
+
 | Probe on bb09369c | First result | Decision on this edition |
 | --- | --- | --- |
 | Debian releases at least 12 | Aborted on 24H2 | Exactly pab32 and p018f. Windows is outside the distribution domain. |
