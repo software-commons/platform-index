@@ -22,3 +22,8 @@ No endorsement, scientific qualification or release approval is implied.
 The acceptance review in docs/acceptance.md concerns the 1.1.0 internal
 candidate. Its kit remains internal. Source text and Debian binaries
 remain outside the kit. The reader has its own license and notices.
+
+In new internal builds, keep this notice, LICENSE and LICENSE-DATA
+together at the kit root. Keep reader/LICENSE and reader/NOTICE with
+the embedded Commons Engine. Earlier copies retain their own terms.
+Including these files does not authorize redistribution of the kit.

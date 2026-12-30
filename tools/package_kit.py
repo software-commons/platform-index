@@ -17,7 +17,7 @@ def build(reader, output):
         for p in sorted((ROOT / folder).rglob("*")):
             if p.is_file() and p.suffix in (".json", ".jsonl", ".py", ".md"):
                 files[p.relative_to(ROOT).as_posix()] = p.read_bytes()
-    for path in ("README.md", "replay.py", "AGENTS.md"):
+    for path in ("README.md", "replay.py", "AGENTS.md", "LICENSE", "LICENSE-DATA", "NOTICE"):
         files[path] = (ROOT / path).read_bytes()
     git = ["git", "-C", reader]
     names = subprocess.check_output(git + ["ls-tree", "-r", "--name-only", PIN, "--",
