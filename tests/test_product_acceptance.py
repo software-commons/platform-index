@@ -93,6 +93,29 @@ class Acceptance(unittest.TestCase):
                     self.assertEqual(result["verdict"], expected)
         self.assertEqual(self.app.lifecycle("pab32", 20270101, "LTS", "mips")["verdict"], "contradicted")
 
+    def test_result_edits_leave_facts_and_evidence_intact(self):
+        app = open_index()
+        result = app.lifecycle("pab32", 20270101, "LTS", "amd64")
+        self.assertEqual(result["verdict"], "satisfied")
+        result["eligiblePorts"].append("mips")
+        self.assertEqual(app.lifecycle("pab32", 20270101, "LTS", "mips")["verdict"], "contradicted")
+        request = [[["ltsPorts", "contains", "amd64"]]]
+
+        def explain():
+            return app.assess("pab32", request)["constraints"]["paths"][0]["constraints"][0]
+
+        term = explain()
+        source = term["evidence"][0]
+        term["actual"].clear()
+        term["evidence"].clear()
+        self.assertEqual(explain()["verdict"], "satisfied")
+        app.doc["evidence"][source]["status"] = "withdrawn"
+        unavailable = explain()
+        self.assertEqual(unavailable["verdict"], "unknown")
+        self.assertIn(source, unavailable["evidence"])
+        unavailable["evidence"].clear()
+        self.assertEqual(explain()["reason"], "withdrawn")
+
     def test_complete_binary(self):
         target = "pc2c9"
         requirement = dict(isa="x86-64", os="Linux", abi="GNU/Linux x86-64 ELF64",
