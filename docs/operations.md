@@ -87,3 +87,27 @@ projection to the source records and exercises the frozen cases. It cannot
 reacquire sources or grant authority. Recheck by 2027-03-29 UTC or earlier on
 source change, dispute, withdrawal, altered inputs or interpreter change.
 The 1.0.0 candidate remains available for historical replay. Keep owner terms pending and upstream works excluded.
+
+## Build an internal kit
+
+Use a clean copy of the reviewed Platform revision and a local Commons
+Engine Git checkout containing the pinned revision above. With Python
+3.11–3.13, build outside the source tree.
+
+~~~sh
+python -I -B tools/package_kit.py ../commons-engine ../platform-kit.zip
+~~~
+
+The builder checks the 223 paths in the knowledge inventory and the 81
+other Platform inputs in [the kit inventory](../tools/kit-inputs.json).
+The latter pins the knowledge inventory itself. It covers the additional
+records, [project terms](../NOTICE), guides, tests and tooling. Extra packaging candidates,
+including local notes, are rejected before the builder reads their
+contents. Keep scratch work outside the input directories.
+
+For a reviewed change, check the exact path and SHA-256 of each changed
+file against the proposed Git blobs. Update the affected inventory and
+its parent pin, if applicable. Review every inclusion and removal before
+rebuilding. Preserve earlier kits with their original inventories. Neither
+inventory authenticates its own source. Verify the source revision and
+final archive independently. The internal kit has no release approval.
