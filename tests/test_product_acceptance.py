@@ -1,9 +1,11 @@
 """PI-001A consumer acceptance. Expected results come from the audit and cited rows."""
 import unittest
+from copy import deepcopy
 from datetime import date, timedelta
 from client import open_index
 from platform_adapter import Platform, match
-from commons_engine import DataError
+from build import POLICY
+from commons_engine import DataError, Engine
 
 
 class Acceptance(unittest.TestCase):
@@ -128,7 +130,6 @@ class Acceptance(unittest.TestCase):
             r = run(self.app, {**requirement, field: wrong})
             failures = [c["field"] for c in r["paths"][0]["constraints"] if c["verdict"] == "contradicted"]
             self.assertEqual(failures, [field])
-        from copy import deepcopy
         app = Platform(self.app.engine, self.app.doc, self.app.profiles)
         row = app.records[target] = deepcopy(app.records[target])
         row["facts"]["library"]["value"] = None
@@ -144,3 +145,141 @@ class Acceptance(unittest.TestCase):
             self.assertEqual(paths[name]["constraints"]["verdict"], status)
             self.assertEqual(paths[name]["support"]["verdict"], support)
             self.assertEqual(paths[name]["userObservation"], "untested")
+
+
+class EvidenceBoundaries(unittest.TestCase):
+    """Change only in-memory selections, rebuilding both reader views together."""
+
+    states = ("withdrawn", "unknown", "insufficient", "conflicting", "inapplicable", "refuted")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = open_index()
+
+    def variant(self, key, status):
+        doc = deepcopy(self.app.doc)
+        doc["evidence"][key]["status"] = status
+        return Platform(Engine(doc), doc, self.app.profiles)
+
+    def test_policy_for_every_support_profile(self):
+        positive = {
+            "p78ec": {"host.os": "Windows", "host.cpu": "Arm64",
+                      "process.port": "Arm64", "process.mode": "native"},
+            "p366d": {"host.os": "Windows", "host.cpu": "Arm64", "host.release": "11",
+                      "process.port": "x64", "process.mode": "emulated", "process.privilege": "user"},
+            "p3a42": {"host.os": "macOS", "host.cpu": "Apple silicon", "host.major": 27,
+                      "guest.cpu": "ARM", "guest.os": "Linux", "process.port": "x86_64",
+                      "process.mode": "translated"},
+            "p4bb9": {"task.cpu": "ARM64", "task.os": "LINUX",
+                      "host.platform": "1.4.0", "host.zone": "use1-az1"},
+        }
+        self.assertEqual(set(positive), set(self.app.profiles["targets"]))
+        for key, env in positive.items():
+            self.assertEqual(self.app.support(self.app.records[key], env)["verdict"], "satisfied")
+        requirement = [[["mode", "eq", "native"]]]
+        for state in self.states:
+            app = self.variant(POLICY, state)
+            self.assertEqual(app.filter_rows(requirement)["unknown"], sorted(app.records))
+            for key, env in positive.items():
+                for supplied in (env, {}):
+                    result = app.assess(key, requirement, supplied, "succeeded")
+                    self.assertEqual(result["userObservation"], "succeeded")
+                    self.assertEqual(result["deployment"], "unverified")
+                    for part in ("constraints", "support"):
+                        self.assertEqual(result[part]["verdict"], "unknown")
+                        for path in result[part]["paths"]:
+                            for term in path["constraints"]:
+                                self.assertIn(POLICY, term["evidence"])
+                                self.assertEqual(term["verdict"], "unknown")
+                                self.assertIn(state, term["reason"])
+
+    def test_policy_blocks_dates_ports_and_names(self):
+        for state in self.states:
+            app = self.variant(POLICY, state)
+            for port in ("amd64", "mips", None):
+                result = app.lifecycle("pab32", 20270101, "LTS", port)
+                self.assertEqual(result["verdict"], "unknown")
+                self.assertIn(POLICY, result["evidence"])
+                self.assertIn(state, result["reason"])
+                self.assertEqual(set(result["checks"].values()), {None})
+            for day in (19991231, 20000229, 21001231, 21010101):
+                for result in (app.lifecycle("pab32", day), app.run("releasedBy", day=day)):
+                    self.assertIsNone(result["value"])
+                    self.assertEqual(result["status"], "conflicting" if state == "conflicting" else "unresolved")
+            for name, publisher in [("p7ec1", None), ("Debian", None), ("aarch64", "Alpine")]:
+                with self.assertRaises(ValueError):
+                    app.resolve(name, publisher)
+            with self.assertRaises(ValueError):
+                app.lifecycle("pab32", 19000229)
+
+    def test_row_evidence_over_calendar_edges(self):
+        dates = (19991231, 20000101, 20000229, 20260101, 21001231, 21010101)
+        self.assertEqual(len(self.app.records), 21)
+        claims = set()
+        for key, row in self.app.records.items():
+            for claim in row["evidence"]:
+                claims.add(claim)
+                for state in self.states:
+                    app = self.variant(claim, state)
+                    for day in dates:
+                        result = app.run("available", id=key, day=day)
+                        self.assertIsNone(result["value"], (claim, state, day))
+                        self.assertEqual(result["status"], "conflicting" if state == "conflicting" else "unresolved")
+                        groups = app.run("releasedBy", day=day)["value"]
+                        self.assertIn(key, groups["unresolved"])
+                    alternate = app.outside_calendar("available", id=key, day=20260101)
+                    self.assertIsNone(alternate["value"])
+                    self.assertIn(claim, alternate["evidence"])
+                    self.assertIn(POLICY, alternate["evidence"])
+                    for field in row["facts"]:
+                        value, refs, _, reason = app.fact(app.records[key], field)
+                        self.assertIsNone(value)
+                        self.assertIn(claim, refs)
+                        self.assertIn(state, reason)
+        self.assertEqual(claims, set(self.app.doc["evidence"]) - {POLICY})
+        self.assertEqual(len(claims), 37)
+
+    def test_projection_cannot_turn_a_missing_alias_into_a_unique_match(self):
+        from build import ROOT, project, read
+        raw = read(ROOT / "export/platform.json")
+        selected = dict.fromkeys(raw["claims"], "supported")
+        for state in self.states:
+            selected["c-pab32-book"] = state
+            doc = project(raw["entities"], raw["source"], raw["claims"], selected)
+            app = Platform(Engine(doc), doc, self.app.profiles)
+            self.assertNotIn("Debian", app.records["pab32"]["aliases"])
+            self.assertEqual(app.resolve("p018f"), ["p018f"])
+            self.assertIs(app.run("available", id="p018f", day=20260101)["value"], True)
+            self.assertEqual(app.resolve("amd64", "Debian"), ["p412a"])
+            for operation, args in [
+                ("resolve", dict(name="Debian")), ("find", dict(query="Debian")),
+                ("inspect", dict(id="Debian")), ("compare", dict(left="p018f", right="Debian")),
+                ("successor", dict(id="Debian")), ("predecessor", dict(id="Debian")),
+                ("available", dict(id="Debian", day=20260101)),
+                ("available", dict(id="Debian", day=21010101)),
+            ]:
+                with self.assertRaisesRegex(ValueError, "incomplete name inventory"):
+                    app.run(operation, **args)
+
+    def test_distinguish_lost_binding_and_distribution_exclusion(self):
+        request = [[["distribution", "eq", "Debian"]]]
+        self.assertIn("p7ec1", self.app.filter_rows(request)["contradicted"])
+        self.assertGreater(len(self.app.resolve("Debian")), 1)
+        for state in self.states:
+            app = self.variant("c-p7ec1-build", state)
+            part = app.filter_rows(request)
+            self.assertIn("p7ec1", part["unknown"])
+            self.assertIn("pab32", part["satisfied"])
+            self.assertIs(app.lifecycle("p018f", 20260101)["value"], True)
+            self.assertEqual(app.lifecycle("pab32", 20270101, "LTS", "amd64")["verdict"], "satisfied")
+            self.assertEqual(app.resolve("aarch64", "Alpine"), ["p15c4"])
+            with self.assertRaises(ValueError):
+                app.resolve("p7ec1")
+            app = self.variant("c-p15c4-alang", state)
+            with self.assertRaises(ValueError):
+                app.resolve("aarch64", "Alpine")
+            app = self.variant("c-pab32-handover", state)
+            with self.assertRaises(ValueError):
+                app.resolve("Debian")
+            for day in (20260610, 20260611, 20260712, 20270101, 20280701):
+                self.assertEqual(app.lifecycle("pab32", day, "LTS", "amd64")["verdict"], "unknown")

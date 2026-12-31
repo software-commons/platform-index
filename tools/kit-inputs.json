@@ -6,7 +6,7 @@
   "README.md": "21a6afe80172932884c025648ae8504acdfb652335bdc85a6e7fd6d7a8fd38ce",
   "docs/acceptance.md": "a67cf421a9d9e40c0c204f1afa4ecd981b3f5524199a95538b464463147966c1",
   "docs/governance.md": "0a84f78a71e2077e5f569d46d4d18268e2a9f6dff82301ba98c8f7941804adde",
-  "docs/operations.md": "181d08dd53063fac00ee495f621414b7d4b9219b8390385a53150bc1dedb04d0",
+  "docs/operations.md": "cb19e8c2c7453ab32fb06fd30d150ac049fe7801ac4c6f7fbf8d5f12bc85e734",
   "knowledge/inputs.json": "f75071ca1133ed522f048c44ca4a45e3f421fe8cfd79c622110fc4bc6a461722",
   "registry/candidates/p018f.json": "a336dd5e21d76d47afbc4b29b87ad78e29ce3a3f04dceae19fa4684efb46a765",
   "registry/candidates/p02cf.json": "1638a74841aea5ba1017eeef180c648314451126fe50bd0837caafbff87a745d",
@@ -72,12 +72,12 @@
   "tests/test_adoption.py": "8dec5021a70710dc3887f4f4b51127e08ed1f7440f86025db9f1e8ed6229acd3",
   "tests/test_kit.py": "7269c99e63f753d573d3a42ceaefa5c262dc71cf8a38585f80316fe55a2fd70e",
   "tests/test_product.py": "7dbffecd168a514fe61dd5beed33f4b3876896ef6f75e8d86c58b30276b0386f",
-  "tests/test_product_acceptance.py": "91e792db4c024d3215e6d5e8c6207d5c28e9ea8a875c2b8c3650f3ee4009d962",
+  "tests/test_product_acceptance.py": "d55ee288e57f251f5cb46336db9c47dadf7d63efac619a6f6d50faef7193a7fc",
   "tests/test_product_challenges.py": "4b797621d42316160cde11797c6beb7d8f7af2cd0d3a5efb157058102078b640",
   "tests/test_product_oracle.py": "5593c385030cd4b2e7aae4c042366885f8c4f2eb19808c70a710edfa931c864f",
   "tools/build.py": "54abdd75f80e106450f7179cae6000cdc9466289f2b73a857b02dd64519c8740",
   "tools/client.py": "6c28e79439f4350683e9d65765e137f91f8f1b0a00db6249c9be5357e889faa7",
   "tools/package_kit.py": "590219bcac73c14b67803bec04df5cc91703c7945d45c91e574d7a734fd12256",
-  "tools/platform_adapter.py": "f27fea235e8c82aadc2ebf18c6e8431903be5332d688cfa27685a667b914ff87",
+  "tools/platform_adapter.py": "759940734e87575a1d31ea0f584df50d0df0f3db438fce9d6817089b0b75ab14",
   "tools/rehearse.py": "97241cc357488e6473afd826f7f599d99ae38b8479c90899645aaff07fa61cd6"
 }

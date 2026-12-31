@@ -2,7 +2,7 @@
 import re
 from datetime import date
 from commons_engine.expressions import evaluate
-from build import check
+from build import POLICY, check
 
 
 def group(op, values):
@@ -92,6 +92,22 @@ class Platform:
         self.engine, self.doc, self.profiles = engine, doc, profiles
         self.records = {r["id"]: r for r in doc["records"]}
 
+    def unavailable(self, refs):
+        states = [self.doc["evidence"][key]["status"] for key in refs]
+        if "conflicting" in states:
+            return "conflicting"
+        for state in states:
+            if state not in {"supported", "policy"}:
+                # A failed premise cannot establish the separate distribution exclusion.
+                return "inapplicable evidence" if state == "inapplicable" else state
+        return None
+
+    def require_names(self):
+        # A projection may drop aliases when their premise ceases to be supported.
+        if self.unavailable([POLICY]) or any(self.unavailable(row["evidence"])
+                                             for row in self.records.values()):
+            raise ValueError("incomplete name inventory, use an exact ID")
+
     def resolve(self, name, publisher=None):
         if check(name) != "string":
             raise ValueError("expected a name")
@@ -99,9 +115,18 @@ class Platform:
             if publisher not in self.profiles["namespaces"]:
                 raise ValueError("unsupported publisher")
             field = self.profiles["namespaces"][publisher]
+            # Lost publisher bindings can hide additional matches.
+            if self.unavailable([POLICY]) or any(
+                    row["facts"][field]["evidence"] != [POLICY]
+                    and self.unavailable([*row["evidence"], *row["facts"][field]["evidence"]])
+                    for row in self.records.values()):
+                raise ValueError("publisher inventory incomplete")
             return [k for k, r in self.records.items() if self.fact(r, field)[0] == name]
         if name in self.records:
+            if self.unavailable([POLICY, *self.records[name]["evidence"]]):
+                raise ValueError("name evidence unavailable")
             return [name]
+        self.require_names()
         return sorted(k for k, r in self.records.items()
                       if name.casefold() in {s.casefold() for s in [r["label"], *r["aliases"]]})
 
@@ -110,17 +135,17 @@ class Platform:
             raise ValueError("unknown field " + str(field))
         fact = row["facts"][field]
         # Callers can edit returned explanations without changing future decisions.
-        refs = list(fact["evidence"])
-        for cid in refs:
-            state = self.doc["evidence"][cid]["status"]
-            if state not in {"supported", "policy"}:
-                return None, refs, row["id"], state
+        # The pinned reader checks the whole row as well as the field.
+        refs = list(dict.fromkeys([*fact["evidence"], *row["evidence"], POLICY]))
+        state = self.unavailable(refs)
+        if state:
+            return None, refs, row["id"], state
         # Distribution means Linux distribution of this exact release, never its guests.
-        if (field == "distribution" and fact["value"] is None and refs == ["platform-policy"]
+        if (field == "distribution" and fact["value"] is None and fact["evidence"] == [POLICY]
                 and row["facts"]["kind"]["value"] == "release"):
             family, sources, _, _ = self.fact(row, "os")
             if family in self.profiles.get("nonLinuxReleases", []):
-                return None, refs + sources, row["id"], "inapplicable"
+                return None, list(dict.fromkeys(refs + sources)), row["id"], "inapplicable"
         value = fact["value"]
         return (list(value) if isinstance(value, list) else value), refs, row["id"], "missing or incomparable"
 
@@ -165,18 +190,20 @@ class Platform:
         # Compare both reported starts. Only their disagreement interval is unresolved.
         current = date.fromisoformat(str(day))
         starts = [scheduled]
-        if handover_refs != ["platform-policy"]:
+        if row["facts"]["ltsHandover"]["evidence"] != [POLICY]:
             starts.append(handover)
         decisions = [current >= date.fromisoformat(s) if s else None for s in starts]
         start_ok = decisions[0] if len(set(decisions)) == 1 else None
         checks = dict(released=day >= released if released else None,
                       started=start_ok, withinEnd=current <= date.fromisoformat(end) if end else None,
                       port=port in ports if ports and port else None)
+        evidence = sorted(set(refs + basis + schedule_refs + handover_refs + release_refs))
+        reason = self.unavailable(evidence)
         return dict(id=id, channel=channel, day=day, port=port, end=end, eligiblePorts=ports,
                     starts=starts, boundaries="inclusive", checks=checks,
                     disputed=len(set(starts)) > 1 and all(starts),
-                    evidence=sorted(set(refs + basis + schedule_refs + handover_refs + release_refs)),
-                    verdict=outcome(group("all", list(checks.values()))))
+                    evidence=evidence, verdict=outcome(group("all", list(checks.values()))),
+                    **({"reason": reason} if reason else {}))
 
     def outside_calendar(self, operation, day, **args):
         """Use the same interval expression after Gregorian validation in the adapter."""
@@ -184,15 +211,14 @@ class Platform:
         _, interval, _ = rule["expression"]["if"]
         evidence = set(rule["evidence"])
         missing = []
-        blocked = any(self.doc["evidence"][key]["status"] not in {"supported", "policy"}
-                      for key in evidence)
+        blocked = self.unavailable(evidence)
 
         def decide(row):
             def lookup(field):
-                value, basis, _, _ = self.fact(row, field)
+                value, basis, _, reason = self.fact(row, field)
                 evidence.update(basis)
                 if value is None:
-                    missing.append({"id": row["id"], "field": field})
+                    missing.append({"id": row["id"], "field": field, "reason": reason})
                 return value
             if blocked:
                 return None
@@ -201,17 +227,25 @@ class Platform:
         if operation == "available":
             if set(args) != {"id"}:
                 raise ValueError("expected id and day")
+            if args["id"] not in self.records:
+                self.require_names()
             row = self.engine.run("inspect", **args)["value"]
             answer = decide(row)
         else:
             if args:
                 raise ValueError("expected only day")
-            answer = {"matched": [], "unresolved": [], "excluded": []}
-            for key, row in sorted(self.records.items()):
-                answer[{True: "matched", False: "excluded", None: "unresolved"}[decide(row)]].append(key)
+            answer = None
+            if not blocked:
+                answer = {"matched": [], "unresolved": [], "excluded": []}
+                for key, row in sorted(self.records.items()):
+                    answer[{True: "matched", False: "excluded", None: "unresolved"}[decide(row)]].append(key)
+        status = "unresolved" if missing or blocked else "unqualified"
+        if self.unavailable(evidence) == "conflicting":
+            status = "conflicting"
         return dict(operation=operation, day=day, identity=self.engine.identity, value=answer,
-                    unknown=missing, status="unresolved" if missing or blocked else "unqualified",
-                    evidence=sorted(evidence), explanation="Gregorian adapter, inclusive calendar days")
+                    unknown=missing, status=status,
+                    evidence=sorted(evidence), explanation="Gregorian adapter, inclusive calendar days",
+                    **({"reason": blocked} if blocked else {}))
 
     def run(self, operation, **args):
         if operation == "lifecycle":
@@ -230,6 +264,9 @@ class Platform:
         if operation in {"available", "releasedBy"} and "day" in args:
             if not 20000101 <= args["day"] <= 21001231:
                 return self.outside_calendar(operation, **args)
+        if operation == "find" or any(k in args and args[k] not in self.records
+                                      for k in ("id", "left", "right")):
+            self.require_names()
         return self.engine.run(operation, **args)
 
     def filter_rows(self, requirements):

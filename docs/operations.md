@@ -116,3 +116,37 @@ its parent pin, if applicable. Review every inclusion and removal before
 rebuilding. Preserve earlier kits with their original inventories. Neither
 inventory authenticates its own source. Verify the source revision and
 final archive independently. The internal kit has no release approval.
+
+## Adapter revision 2 for review
+
+This internal correction uses the same 1.1.0 data, rules, profiles and
+Engine 1.1.1. Keep [the previous adapter and kit inputs](https://github.com/software-commons/platform-index/tree/f532a3ef16ed3bf11c582b7be20de121a7f58630)
+for historical replay. Pin the desired Git revision and archive digest
+separately. A new distribution requires its own edition review and decision.
+
+Resolve, filter, evaluate, LTS and calendar extensions depend on
+`platform-policy`. A fact also depends on the entire selected row and its
+own field evidence, as in the common reader. Term explanations list the
+direct field references first, then other prerequisites without duplicates.
+A lost row premise makes even an unrelated field on that row unavailable.
+It does not suppress decisions about other rows. A missing field with
+intact premises still allows an independent contradiction.
+
+A withdrawn, refuted, conflicting, insufficient, unknown or inapplicable
+premise cannot establish a match or exclusion. In particular, inapplicable
+evidence differs from a documented non-Linux release for which the
+Linux distribution test fails. Inspect the constraints with evaluate for a
+filter result. For LTS, check the evidence, individual checks and any
+blocking reason. For available and releasedBy, check status even when
+there is a partition. A blocked policy withholds that partition. The same
+limits apply on both sides of the common reader's calendar.
+
+Resolve rejects a blocked policy or matching identity. A new projection
+can drop aliases. Find and all queries by label or alias therefore reject
+an incomplete name inventory. Losing one of two matches cannot make
+the other unique. Unaffected exact IDs remain usable. Publisher lookup
+rejects an incomplete namespace because a lost binding could hide an
+alternative. Rows without a binding in that namespace impose no
+additional restriction. These safeguards are exercised with synthetic
+evidence changes in memory. The normal client still rejects a changed
+inventory member or an advisory for the selection before querying.
