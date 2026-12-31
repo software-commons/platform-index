@@ -31,12 +31,17 @@ class Product(unittest.TestCase):
         wanted = [[k, "eq", row["facts"][k]["value"]] for k in ("isa", "os", "abi", "loader")]
         def verdict(terms):
             return self.app.assess("pe913", [terms])["constraints"]["verdict"]
+        def mismatch(terms, field):
+            wrong = [field, "eq", "other"]
+            with self.assertRaisesRegex(ValueError, "impossible requirements for " + field):
+                verdict(terms + [wrong])
+            self.assertEqual(verdict([wrong if t[0] == field else t for t in terms]), "contradicted")
         self.assertEqual(verdict(wanted), "satisfied")
         for field in ("os", "abi", "loader"):
-            self.assertEqual(verdict(wanted + [[field, "eq", "other"]]), "contradicted")
+            mismatch(wanted, field)
         missing = wanted + [["library", "eq", "glibc"]]
         self.assertEqual(verdict(missing), "unknown")
-        self.assertEqual(verdict(missing + [["abi", "eq", "other"]]), "contradicted")
+        mismatch(missing, "abi")
         self.assertIn("pd900", self.app.filter_rows([[["library", "eq", "glibc"]]])["satisfied"])
         self.assertIn("pa480", self.app.filter_rows([[["library", "eq", "glibc"]]])["contradicted"])
 

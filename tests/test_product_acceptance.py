@@ -36,6 +36,83 @@ class Acceptance(unittest.TestCase):
         self.assertTrue(match("10", "versionAtLeast", "9"))
         self.assertFalse(match("9", "versionAtLeast", "10"))
 
+    def test_impossible_paths_reject_the_entire_request_before_lookup(self):
+        from unittest.mock import patch
+        good = [["edition", "eq", "Home"]]
+        bad = [
+            [["channel", "eq", "Modern"], ["channel", "eq", "General Availability Channel"]],
+            [["channel", "eq", "Modern"], ["channel", "ne", "Modern"]],
+            [["rosetta", "ne", False], ["rosetta", "ne", True]],
+            [["registerBits", "ge", 64], ["registerBits", "lt", 64]],
+            [["registerBits", "lt", 1 - 2**53]],
+            [["registerBits", "ge", 2**53 - 1], ["registerBits", "ne", 2**53 - 1]],
+            [["releaseDay", "ge", 20230228], ["releaseDay", "lt", 20230301],
+             ["released", "ne", "2023-02-28"]],
+            [["supportEnd", "eq", "2026-10-13"], ["endDay", "lt", 20261013]],
+            [["endDay", "ge", 99991231], ["endDay", "ne", 99991231]],
+            [["ltsPorts", "eq", ["a", "b"]], ["ltsPorts", "eq", ["b", "a"]]],
+            [["ltsPorts", "eq", ["a"]], ["ltsPorts", "contains", "b"]],
+            [["version", "eq", "9.10"], ["version", "versionAtLeast", "10.1"]],
+            [["version", "eq", "24H2"], ["version", "versionAtLeast", "12"]],
+            [["libraryVersion", "versionAtLeast", "1"], ["libraryVersion", "versionAtLeast", "1.0"]],
+            [["minimumPlatform", "versionAtLeast", "999999999.999999998"],
+             ["minimumPlatform", "ne", "999999999.999999998"],
+             ["minimumPlatform", "ne", "999999999.999999999"]],
+        ]
+        with patch.object(self.app, "fact", side_effect=AssertionError("read before validation")):
+            for terms in bad:
+                for request in ([terms], [good, terms], [terms[::-1], good]):
+                    with self.subTest(request=request):
+                        with self.assertRaisesRegex(ValueError, "impossible requirements"):
+                            self.app.assess("p7ec1", request)
+                        with self.assertRaisesRegex(ValueError, "impossible requirements"):
+                            self.app.filter_rows(request)
+
+    def test_repeatable_requirements_keep_order_and_independent_paths(self):
+        term = ["channel", "eq", "Modern"]
+        build = ["build", "eq", "26100.1742"]
+        requests = [
+            [term, term, ["channel", "ne", "other"]],
+            [["channel", "ne", "Modern"]], [build, build],
+            [["released", "eq", "2024-02-29"], ["releaseDay", "ge", 20240228],
+             ["releaseDay", "lt", 20240301], ["releaseDay", "ne", 20240228]],
+            [["rosetta", "ne", False], ["rosetta", "ne", False]],
+            [["ltsPorts", "contains", "a"], ["ltsPorts", "contains", "b"], ["ltsPorts", "ne", ["a"]]],
+            [["ltsPorts", "eq", ["b", "a"]], ["ltsPorts", "contains", "a"]],
+            [["version", "versionAtLeast", "9"], ["version", "versionAtLeast", "10"]],
+            [["version", "eq", "10.1"], ["version", "versionAtLeast", "9.10"]],
+            [["version", "versionAtLeast", "999999999"], ["version", "ne", "999999999.0"]],
+        ]
+        decision = self.app.assess("p7ec1", requests)["constraints"]
+        self.assertEqual(decision["verdict"], "satisfied")
+        self.assertEqual([p["verdict"] for p in decision["paths"][:3]], ["unknown", "unknown", "satisfied"])
+        self.assertEqual([[[t["field"], t["rule"], t["required"]] for t in p["constraints"]]
+                          for p in decision["paths"]], requests)
+        self.assertIn("p7ec1", self.app.filter_rows(requests)["satisfied"])
+        self.assertEqual(self.app.assess("p7ec1", [[term] * 1024])["constraints"]["verdict"], "unknown")
+        with self.assertRaisesRegex(ValueError, "channel in path 1024"):
+            self.app.filter_rows([[build]] * 1023 + [[term, ["channel", "ne", "Modern"]]])
+
+    def test_dynamic_cli_metadata_and_validation_errors(self):
+        import contextlib
+        import io
+        import json
+        from unittest.mock import patch
+        import client
+        for op, args in (("filter", {}), ("evaluate", {"id": "p7ec1"})):
+            for other, code in (("eq", 0), ("ne", 1)):
+                args["requirements"] = [[["channel", "eq", "Modern"], ["channel", other, "Modern"]]]
+                out = io.StringIO()
+                with patch.object(client, "open_index", return_value=self.app), contextlib.redirect_stdout(out):
+                    self.assertEqual(client.main([op, json.dumps(args)]), code)
+                reply = json.loads(out.getvalue())
+                if code:
+                    self.assertEqual(set(reply), {"error"})
+                    self.assertIn("impossible requirements for channel", reply["error"])
+                else:
+                    self.assertEqual(reply, dict(approval="unqualified", adapterRevision=4,
+                                                 result=self.app.run(op, **args)))
+
     def test_invalid_dates(self):
         for day in (19000229, 23000229, 20260230, 20250229, 21000229, 20260431,
                     20260001, 20260100, 20261301, 2026011, -20260101):
@@ -160,6 +237,77 @@ class EvidenceBoundaries(unittest.TestCase):
         doc = deepcopy(self.app.doc)
         doc["evidence"][key]["status"] = status
         return Platform(Engine(doc), doc, self.app.profiles)
+
+    def test_windows_channel_is_not_a_servicing_decision(self):
+        app = self.app
+        for op in ("eq", "ne"):
+            for name in ("Modern", "General Availability Channel", "LTSC"):
+                with self.subTest(op=op, name=name):
+                    request = [[["channel", op, name]]]
+                    answer = app.run("evaluate", id="p7ec1", requirements=request)
+                    self.assertEqual(answer["constraints"]["verdict"], "unknown")
+                    term = answer["constraints"]["paths"][0]["constraints"][0]
+                    self.assertIsNone(term["actual"])
+                    self.assertEqual(term["required"], name)
+                    self.assertIn("servicing channel", term["reason"])
+                    self.assertEqual(term["evidence"], ["c-p7ec1-win", "c-p7ec1-build", POLICY])
+                    self.assertEqual(app.run("filter", requirements=request),
+                                     dict(unknown=sorted(app.records), satisfied=[], contradicted=[]))
+        with self.assertRaises(ValueError):
+            app.assess("p7ec1", [[["channel", "eq", True]]])
+        request = [[["channel", "eq", "Modern"]]]
+        for claim in ("c-p7ec1-win", "c-p7ec1-build", POLICY):
+            for state in self.states:
+                blocked = self.variant(claim, state)
+                term = blocked.assess("p7ec1", request)["constraints"]["paths"][0]["constraints"][0]
+                self.assertIn(state, term["reason"])
+                self.assertEqual(term["verdict"], "unknown")
+
+    def test_windows_channel_independent_choices(self):
+        channel = ["channel", "eq", "Modern"]
+        build = ["build", "eq", "26100.1742"]
+        wrong = ["edition", "eq", "Enterprise"]
+        for request, expected in (([[channel, build]], "unknown"), ([[wrong, channel]], "contradicted"),
+                                  ([[channel], [build]], "satisfied"), ([[wrong], [channel]], "unknown")):
+            decision = self.app.assess("p7ec1", request)["constraints"]
+            self.assertEqual(decision["verdict"], expected)
+            self.assertIn("p7ec1", self.app.filter_rows(request)[expected])
+        # A synthetic distinct binding stays comparable even with the identical spelling.
+        doc = deepcopy(self.app.doc)
+        row = next(r for r in doc["records"] if r["id"] == "p018f")
+        row["facts"]["channel"] = dict(value="Modern", evidence=["c-p018f-trix"])
+        app = Platform(Engine(doc), doc, self.app.profiles)
+        self.assertEqual(app.filter_rows([[channel]])["satisfied"], ["p018f"])
+        pair = app.run("compare", left="p018f", right="24H2")
+        self.assertEqual(pair["value"]["channel"], dict(left="Modern", right=None, equal=None))
+        # Do not silently transfer the hold to a distinct synthetic claim revision.
+        doc["evidence"]["c-p7ec1-win"]["revision"] = "2"
+        app = Platform(Engine(doc), doc, self.app.profiles)
+        self.assertEqual(app.filter_rows([[channel]])["satisfied"], ["p018f", "p7ec1"])
+        pair = dict(left="24H2", right="p018f")
+        self.assertEqual(app.run("compare", **pair), app.engine.run("compare", **pair))
+
+    def test_windows_channel_common_observation_and_adapter_comparison(self):
+        app = self.app
+        held = dict(id="p7ec1", field="channel")
+        for name in ("p7ec1", "24h2", "Windows 11 Home 24H2"):
+            result = app.run("inspect", id=name)
+            self.assertEqual(result["value"]["facts"]["channel"],
+                             dict(value="Modern", evidence=["c-p7ec1-win"]))
+            self.assertIn("servicing channel", result["adapter"]["reason"])
+            result = app.run("compare", left=name, right="p7ec1")
+            self.assertEqual(result["adapter"]["revision"], 4)
+            self.assertEqual(result["value"]["channel"], dict(left=None, right=None, equal=None))
+            self.assertIs(result["value"]["build"]["equal"], True)
+            self.assertEqual(result["unknown"].count(held), 1)
+            self.assertEqual(result["status"], "unresolved")
+            raw = app.engine.run("compare", left=name, right="p7ec1")
+            self.assertEqual(raw["value"]["channel"], dict(left="Modern", right="Modern", equal=True))
+            self.assertEqual(result["trace"], raw["trace"])
+        for claim in ("c-p7ec1-win", "c-p7ec1-build", POLICY):
+            app = self.variant(claim, "conflicting")
+            pair = dict(left="p7ec1", right="p7ec1")
+            self.assertEqual(app.run("compare", **pair), app.engine.run("compare", **pair))
 
     def test_policy_for_every_support_profile(self):
         positive = {

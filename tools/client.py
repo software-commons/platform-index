@@ -34,7 +34,7 @@ def main(args):
         app = open_index()
         if not args:
             result = dict(common=app.engine.describe(), adapter=["resolve", "evaluate", "filter", "lifecycle"],
-                          targets=app.profiles)
+                          adapterRevision=app.revision, targets=app.profiles)
         else:
             operation, raw = args
             data = sys.stdin.buffer.read(1048577) if raw == "-" else raw.encode()
@@ -44,7 +44,10 @@ def main(args):
             if not isinstance(inputs, dict):
                 raise ValueError("expected a JSON object")
             result = app.run(operation, **inputs)
-        print(json.dumps({"approval": "unqualified", "result": result}, sort_keys=True))
+        reply = {"approval": "unqualified", "result": result}
+        if args and args[0] in {"filter", "evaluate"}:
+            reply["adapterRevision"] = app.revision
+        print(json.dumps(reply, sort_keys=True))
     except (ValueError, TypeError, KeyError, OSError, DataError, UnsupportedOperation) as exc:
         print(json.dumps({"error": str(exc)}))
         return 1
