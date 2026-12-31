@@ -105,6 +105,11 @@ records, [project terms](../NOTICE), guides, tests and tooling. Extra packaging 
 including local notes, are rejected before the builder reads their
 contents. Keep scratch work outside the input directories.
 
+The builder reads seven modules, LICENSE and NOTICE by path from the
+pinned Engine commit. Missing or empty reader files stop the build before
+the archive is opened for writing. When changing the reader revision,
+review its complete file list and terms before updating the required paths.
+
 For a reviewed change, check the exact path and SHA-256 of each changed
 file against the proposed Git blobs. Update the affected inventory and
 its parent pin, if applicable. Review every inclusion and removal before

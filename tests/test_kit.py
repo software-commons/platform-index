@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import stat
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -16,12 +17,12 @@ class KitNotices(unittest.TestCase):
     def test_reader_terms_are_separate(self):
         reader = {"LICENSE": b"Reader license\n", "NOTICE": b"Reader notice\n"}
 
+        for module in ("__init__", "__main__", "algorithms", "definitions",
+                       "expressions", "package", "runtime"):
+            reader[f"commons_engine/{module}.py"] = module.encode()
+
         def reader_git(args):
             self.assertEqual(args[:4], ["git", "--no-replace-objects", "-C", "reader"])
-            if args[4] == "ls-tree":
-                self.assertIn("LICENSE", args)
-                self.assertIn("NOTICE", args)
-                return b"LICENSE\nNOTICE\n"
             self.assertEqual(args[4], "show")
             self.assertTrue(args[5].startswith(package_kit.PIN + ":"))
             return reader[args[5].split(":", 1)[1]]
@@ -46,6 +47,26 @@ class KitNotices(unittest.TestCase):
                 self.assertEqual(len(extra), 81)
                 self.assertFalse(primary.keys() & extra.keys())
                 self.assertEqual({k: hashes[k] for k in primary | extra}, primary | extra)
+
+    def test_reader_input_failure_leaves_destination_untouched(self):
+        def respond(args):
+            if args[-1].endswith(":" + missing):
+                if empty:
+                    return b""
+                raise subprocess.CalledProcessError(128, args)
+            return b"fixture"
+
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "kit.zip"
+            output.write_bytes(b"previous")
+            for missing in package_kit.READER_FILES:
+                for empty in (True, False):
+                    with self.subTest(name=missing, empty=empty):
+                        error = ValueError if empty else subprocess.CalledProcessError
+                        with patch.object(package_kit.subprocess, "check_output", side_effect=respond):
+                            with self.assertRaises(error):
+                                package_kit.build("reader", output)
+                        self.assertEqual(output.read_bytes(), b"previous")
 
 
 class KitInputs(unittest.TestCase):

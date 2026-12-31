@@ -10,6 +10,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "a86b40ced8a6c064b47033a14bcfcbd16f16a35f"
+READER_FILES = (
+    "LICENSE", "NOTICE",
+    "commons_engine/__init__.py", "commons_engine/__main__.py",
+    "commons_engine/algorithms.py", "commons_engine/definitions.py",
+    "commons_engine/expressions.py", "commons_engine/package.py",
+    "commons_engine/runtime.py",
+)
 INVENTORY = "tools/kit-inputs.json"
 KNOWLEDGE = "knowledge/inputs.json"
 FOLDERS = {"knowledge", "export", "schemas", "registry", "research", "sces",
@@ -77,10 +84,11 @@ def platform_files(root):
 def build(reader, output):
     files = platform_files(ROOT)
     git = ["git", "--no-replace-objects", "-C", reader]
-    names = subprocess.check_output(git + ["ls-tree", "-r", "--name-only", PIN, "--",
-                                          "commons_engine", "LICENSE", "NOTICE"]).decode().splitlines()
-    for name in names:
-        files["reader/" + name] = subprocess.check_output(git + ["show", PIN + ":" + name])
+    for name in READER_FILES:
+        data = subprocess.check_output(git + ["show", PIN + ":" + name])
+        if not data:
+            raise ValueError("empty reader file " + name)
+        files["reader/" + name] = data
     checks = {k: hashlib.sha256(v).hexdigest() for k, v in files.items()}
     files["checksums.json"] = (json.dumps(checks, sort_keys=True, indent=2) + "\n").encode()
     with zipfile.ZipFile(output, "w") as archive:
