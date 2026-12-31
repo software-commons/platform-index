@@ -2,7 +2,7 @@
 import re
 from datetime import date
 from commons_engine.expressions import evaluate
-from build import POLICY, check
+from build import POLICY, check, check_text
 
 
 CHANNEL_HOLD = "ambiguous channel (lifecycle policy or servicing channel)"
@@ -32,7 +32,8 @@ def version(value):
 
 
 def operand(op, expected):
-    if type(op) is not str or op not in {"eq", "ne", "ge", "lt", "versionAtLeast", "contains"}:
+    check_text(op)
+    if op not in {"eq", "ne", "ge", "lt", "versionAtLeast", "contains"}:
         raise ValueError("unsupported comparison")
     kind = check(expected)
     if op == "versionAtLeast":
@@ -123,6 +124,7 @@ def paths(alternatives, lookup):
             if type(term) is not list or len(term) != 3:
                 raise ValueError("expected [field, operator, required]")
             field, op, expected = term
+            check_text(field)
             actual, refs, layer, state = lookup(field)
             answer = match(actual, op, expected)
             if state == "inapplicable":
@@ -138,7 +140,7 @@ def paths(alternatives, lookup):
 
 
 class Platform:
-    revision = 4
+    revision = 5
 
     def __init__(self, engine, doc, profiles):
         self.engine, self.doc, self.profiles = engine, doc, profiles
@@ -164,6 +166,7 @@ class Platform:
         if check(name) != "string":
             raise ValueError("expected a name")
         if publisher is not None:
+            check_text(publisher)
             if publisher not in self.profiles["namespaces"]:
                 raise ValueError("unsupported publisher")
             field = self.profiles["namespaces"][publisher]
@@ -218,9 +221,10 @@ class Platform:
                 raise ValueError("expected 1..1024 mandatory terms")
             grouped = {}
             for term in branch:
-                if type(term) is not list or len(term) != 3 or type(term[0]) is not str:
+                if type(term) is not list or len(term) != 3:
                     raise ValueError("expected [field, operator, required]")
                 field, op, expected = term
+                check_text(field)
                 if field == "invalidCalendar":
                     raise ValueError("reserved field")
                 kind = operand(op, expected)
@@ -245,8 +249,12 @@ class Platform:
         return requirements
 
     def lifecycle(self, id, day, channel="standard", port=None):
+        check_text(id)
+        check_text(channel)
         if id not in self.records:
             raise ValueError("lifecycle requires an exact ID")
+        if port is not None and check(port) != "string":
+            raise ValueError("port must be a string")
         result = self.run("available", id=id, day=day)
         if channel == "standard":
             if port is not None:
@@ -260,8 +268,6 @@ class Platform:
         scheduled, schedule_refs, _, _ = self.fact(row, "ltsScheduled")
         handover, handover_refs, _, _ = self.fact(row, "ltsHandover")
         released, release_refs, _, _ = self.fact(row, "releaseDay")
-        if port is not None and check(port) != "string":
-            raise ValueError("port must be a string")
         # Compare both reported starts. Only their disagreement interval is unresolved.
         current = date.fromisoformat(str(day))
         starts = [scheduled]
@@ -323,6 +329,9 @@ class Platform:
                     **({"reason": blocked} if blocked else {}))
 
     def run(self, operation, **args):
+        check_text(operation)
+        for name in args:
+            check_text(name)
         if operation == "lifecycle":
             return self.lifecycle(**args)
         if operation == "resolve":
@@ -384,6 +393,8 @@ class Platform:
         return {name: sorted(ids) for name, ids in groups.items()}
 
     def support(self, row, environment):
+        for key in environment:
+            check_text(key)
         profile = self.profiles["targets"].get(row["id"])
         if profile is None:
             if environment:
@@ -419,6 +430,8 @@ class Platform:
                     scope=profile["scope"], exhaustive=False)
 
     def assess(self, id, requirements, environment=None, observation="untested"):
+        check_text(id)
+        check_text(observation)
         if id not in self.records:
             raise ValueError("use resolve to select a stable ID")
         if observation not in ("untested", "succeeded", "failed"):

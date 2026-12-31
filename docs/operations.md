@@ -72,6 +72,22 @@ Keep the exact adapter revision, kit digest and request together for replay.
 The common reader hashes alone cannot identify an adapter decision.
 The historical `platform-policy` reference stays at its original edition.
 
+## Unicode inputs in adapter revision 5
+
+Supply Unicode scalar text in Python names, string operands and every
+string list member. A Python string containing any code point from U+D800
+through U+DFFF raises `ValueError`, even when a high surrogate immediately
+precedes a low surrogate. The whole request fails, including when another
+alternative would succeed. Use the single character `"\U0001f600"` in Python.
+In JSON, the escape pair `"\ud83d\ude00"` decodes to that same character.
+An isolated surrogate escape is invalid. No normalization or replacement
+is applied by this check.
+
+Earlier direct Python calls could return a verdict for malformed text.
+For historical replay, keep adapter 4 at
+`80e02096541068f26cb56c589423d9da8acdb2cf` with its own kit inventory.
+The 1.1.0 data, schema and rules and Engine 1.1.1 remain unchanged.
+
 ## Queries
 
 For a checkout use Commons Engine 1.1.1 at

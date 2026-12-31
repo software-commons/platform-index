@@ -110,8 +110,60 @@ class Acceptance(unittest.TestCase):
                     self.assertEqual(set(reply), {"error"})
                     self.assertIn("impossible requirements for channel", reply["error"])
                 else:
-                    self.assertEqual(reply, dict(approval="unqualified", adapterRevision=4,
+                    self.assertEqual(reply, dict(approval="unqualified", adapterRevision=5,
                                                  result=self.app.run(op, **args)))
+
+    def test_surrogates_in_any_path_reject_the_whole_python_request(self):
+        from unittest.mock import patch
+        good = [["edition", "eq", "Home"]]
+        with patch.object(self.app, "fact", side_effect=AssertionError("read before validation")):
+            for text in ("\ud800", "\udbff", "\udc00", "\udfff", "a\ud83d\ude00b"):
+                for term in ([text, "eq", "Home"], ["edition", text, "Home"],
+                             ["edition", "eq", text], ["edition", "ne", text],
+                             ["channel", "ne", text], ["ltsPorts", "contains", text],
+                             ["ltsPorts", "eq", ["amd64", text]], ["ltsPorts", "ne", [text]]):
+                    with self.subTest(term=term):
+                        with self.assertRaisesRegex(ValueError, "Unicode scalar"):
+                            self.app.assess("p7ec1", [good, [term]])
+                        with self.assertRaisesRegex(ValueError, "Unicode scalar"):
+                            self.app.filter_rows([[term], good])
+
+    def test_python_text_inputs_and_names(self):
+        from platform_adapter import matrix, paths
+        app = self.app
+        for text in ("\ud800", "\udfff", "\ud83d\ude00"):
+            for call, args in (
+                    (app.resolve, (text,)), (app.resolve, ("amd64", text)),
+                    (app.lifecycle, ("pab32", 20270101, "LTS", text)),
+                    (app.run, (text,)), (app.support, (app.records["p4bb9"], {text: "ARM64"})),
+                    (app.support, (app.records["p4bb9"], {"task.cpu": text})),
+                    (paths, ([[[text, "eq", "a"]]], lambda _: ("a", [], "", ""))),
+                    (matrix, (["a"], [["a"], [text]])),
+                    (match, ([text], "contains", "a")), (match, (None, "ne", text))):
+                with self.subTest(call=call, args=args), self.assertRaisesRegex(ValueError, "Unicode scalar"):
+                    call(*args)
+            with self.assertRaisesRegex(ValueError, "Unicode scalar"):
+                app.run("evaluate", **{text: "p7ec1"})
+            with self.assertRaisesRegex(ValueError, "Unicode scalar"):
+                app.run("find", query=text)
+
+    def test_scalar_boundaries_and_json_pairs(self):
+        from commons_engine import parse
+        scalar = "\U0001f600"
+        self.assertEqual(parse(br'"\ud83d\ude00"'), scalar)
+        for raw in (br'"\ud83d"', br'"\ude00"'):
+            with self.assertRaises(DataError):
+                parse(raw)
+        texts = ["\ud7ff", "\ue000", "\U00010000", scalar, "\U0010ffff"]
+        self.assertTrue(match(texts, "eq", texts.copy()))
+        self.assertTrue(match(texts, "contains", scalar))
+        self.assertFalse(match("\u00e9", "eq", "e\u0301"))
+        terms = [["edition", "ne", scalar], ["ltsPorts", "ne", texts]]
+        answer = self.app.assess("p7ec1", [terms])["constraints"]["paths"][0]["constraints"]
+        self.assertEqual([t["required"] for t in answer], [scalar, texts])
+        self.assertEqual([t["verdict"] for t in answer], ["satisfied", "unknown"])
+        self.assertIn("p7ec1", self.app.filter_rows([terms])["unknown"])
+        self.assertEqual(self.app.resolve(scalar), [])
 
     def test_invalid_dates(self):
         for day in (19000229, 23000229, 20260230, 20250229, 21000229, 20260431,
@@ -296,7 +348,7 @@ class EvidenceBoundaries(unittest.TestCase):
                              dict(value="Modern", evidence=["c-p7ec1-win"]))
             self.assertIn("servicing channel", result["adapter"]["reason"])
             result = app.run("compare", left=name, right="p7ec1")
-            self.assertEqual(result["adapter"]["revision"], 4)
+            self.assertEqual(result["adapter"]["revision"], 5)
             self.assertEqual(result["value"]["channel"], dict(left=None, right=None, equal=None))
             self.assertIs(result["value"]["build"]["equal"], True)
             self.assertEqual(result["unknown"].count(held), 1)

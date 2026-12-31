@@ -13,6 +13,7 @@ from commons_engine.expressions import type_of
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = "platform-policy"
 MISSING = {"", "unknown", "unavailable", "n/a", "null", "inapplicable", "untested"}
+SURROGATE = re.compile(r"[\ud800-\udfff]")
 
 
 def encode(obj):
@@ -31,11 +32,19 @@ def read(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique)
 
 
+def check_text(text):
+    # In a Python str, even adjacent high and low surrogates are separate code points.
+    if type(text) is not str or SURROGATE.search(text):
+        raise ValueError("expected Unicode scalar text")
+
+
 def check(value):
     kind = type_of(value)
     for text in value if kind == "strings" else [value]:
-        if isinstance(text, str) and (text.strip().casefold() in MISSING or text != text.strip()):
-            raise ValueError("unavailable literal")
+        if isinstance(text, str):
+            check_text(text)
+            if text.strip().casefold() in MISSING or text != text.strip():
+                raise ValueError("unavailable literal")
     if value == []:
         raise ValueError("empty array")
     return kind
