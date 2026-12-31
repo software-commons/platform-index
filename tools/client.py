@@ -44,7 +44,10 @@ def main(args):
             if not isinstance(inputs, dict):
                 raise ValueError("expected a JSON object")
             result = app.run(operation, **inputs)
-        print(json.dumps({"approval": "unqualified", "result": result}, sort_keys=True))
+        reply = {"approval": "unqualified", "result": result}
+        if args and args[0] in {"filter", "evaluate"}:
+            reply["adapterRevision"] = app.revision
+        print(json.dumps(reply, sort_keys=True))
     except (ValueError, TypeError, KeyError, OSError, DataError, UnsupportedOperation) as exc:
         print(json.dumps({"error": str(exc)}))
         return 1

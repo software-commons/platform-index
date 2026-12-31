@@ -6,9 +6,9 @@ kit extraction run `python -I -B replay.py` with Python 3.11–3.13.
 Run `python -I -B replay.py rehearse` for the Runtime, Integration, Observation and Atlas projections and dated support transition. No external packages or network are needed. Verify the archive digest from
 a separate delivery record first. Internal checksums detect accidental drift.
 
-## Windows channel hold in adapter revision 3
+## Windows channel hold since adapter revision 3
 
-This private proposal leaves the 1.1.0 selection, schema, rules and Engine
+This internal, unqualified adapter leaves the 1.1.0 selection, schema, rules and Engine
 unchanged. For Windows 11 Home 24H2 (`p7ec1`), the frozen `channel` field
 comes from lifecycle claim `c-p7ec1-win` revision 1. Its dependency cites
 the 24H2 row and Modern Lifecycle note. The term “Modern channel” in the
@@ -38,6 +38,39 @@ Any replacement requires distinct reviewed scope and evidence for policy
 and servicing, updated claim and projection revisions, independent operation
 review and both protected checks on that candidate. This hold grants no
 new qualification or distribution rights.
+
+## Requirement validation in adapter revision 4
+
+Before evaluating row facts, `evaluate` and `filter` check every mandatory path.
+Each field must admit at least one typed value satisfying all its terms.
+An impossible path rejects the entire request with a field and a one-based
+path number, even when another path could succeed. The CLI returns an
+error without a verdict or partition. A request can be valid even when
+no row in this inventory matches.
+
+For example, asking for `channel eq Modern` and `channel ne Modern` in the
+same path is invalid. Put those terms in separate paths and each remains
+unknown on `p7ec1`. Compatible repetitions retain their order and individual
+evidence. Separate paths can specify different values for the same field.
+Earlier adapters could report a contradiction for two different required
+OS values on a known row. To test a mismatch, replace the original value
+with the other value. Supplying both now gives a validation error.
+
+* Equality must agree with exclusions, bounds and required list members.
+  List equality preserves order. Multiple membership tests are allowed.
+* Exclusions cannot exhaust both booleans or a bounded integer interval.
+  Numeric dates count actual Gregorian days. `released` and `releaseDay`
+  represent the same date, as do `supportEnd` and `endDay`.
+* Dotted minimum versions for a field must share a component count and
+  leave a possible version. An exact version in the same path must satisfy
+  those minima. On a valid request, an incomparable stored version still
+  yields an unknown term.
+
+Successful CLI responses for these two operations include `adapterRevision`
+beside `approval` and `result`. Python callers can read `app.revision`.
+Keep the exact adapter revision, kit digest and request together for replay.
+The common reader hashes alone cannot identify an adapter decision.
+The historical `platform-policy` reference stays at its original edition.
 
 ## Queries
 

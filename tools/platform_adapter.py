@@ -7,6 +7,7 @@ from build import POLICY, check
 
 CHANNEL_HOLD = "ambiguous channel (lifecycle policy or servicing channel)"
 CHANNEL_SUBJECT = "p7ec1"
+DAY_FIELDS = {"released": "releaseDay", "supportEnd": "endDay"}
 
 
 def group(op, values):
@@ -30,14 +31,21 @@ def version(value):
     return tuple(map(int, value.split(".")))
 
 
-def match(actual, op, expected):
-    if op not in {"eq", "ne", "ge", "lt", "versionAtLeast", "contains"}:
+def operand(op, expected):
+    if type(op) is not str or op not in {"eq", "ne", "ge", "lt", "versionAtLeast", "contains"}:
         raise ValueError("unsupported comparison")
     kind = check(expected)
     if op == "versionAtLeast":
         version(expected)
     if op in {"ge", "lt"} and kind != "integer":
         raise ValueError("integer comparison required")
+    if op == "contains" and kind != "string":
+        raise ValueError("membership needs a string")
+    return kind
+
+
+def match(actual, op, expected):
+    kind = operand(op, expected)
     if actual is None:
         return None
     actual_kind = check(actual)
@@ -59,6 +67,44 @@ def match(actual, op, expected):
     left, right = {"const": actual}, {"const": expected}
     expr = {"lte": [right, left]} if op == "ge" else {op: [left, right]}
     return evaluate(expr, None, {})
+
+
+def possible(field, kind, tests):
+    """Can any well-typed value satisfy this field's mandatory tests?"""
+    excluded = tests.get("ne", set())
+    if "eq" in tests:
+        if len(tests["eq"]) != 1:
+            return False
+        value, = tests["eq"]
+        if value in excluded or ("contains" in tests and not tests["contains"].issubset(value)):
+            return False
+        return all(match(value, op, bound) is True for op in ("ge", "lt", "versionAtLeast")
+                   for bound in tests.get(op, ()))
+    if kind == "boolean":
+        return len(excluded) < 2
+    if kind == "integer":
+        # Count the interval without enumerating it. Dates use consecutive ordinals.
+        if field in DAY_FIELDS.values():
+            # Only caller bounds require eight-digit YYYYMMDD input.
+            start, stop = date.min.toordinal(), date.max.toordinal() + 1
+        else:
+            start, stop = 1 - 2**53, 2**53
+        start = max(tests.get("ge", (start,)))
+        stop = min(tests.get("lt", (stop,)))
+        return stop - start > sum(start <= value < stop for value in excluded)
+    if "versionAtLeast" in tests:
+        # Only equal component counts are comparable. Each component has nine digits at most.
+        bounds = {version(text): text for text in tests["versionAtLeast"]}
+        floor = max(bounds)
+        if any(len(parts) != len(floor) for parts in bounds):
+            return False
+        rank = 0
+        for part in floor:
+            rank = rank * 10**9 + part
+        remaining = 10**(9 * len(floor)) - rank
+        return remaining > sum(match(v, "versionAtLeast", bounds[floor]) is True for v in excluded)
+    # Finite exclusions cannot exhaust free strings or lists with required members.
+    return True
 
 
 def outcome(result):
@@ -92,7 +138,7 @@ def paths(alternatives, lookup):
 
 
 class Platform:
-    revision = 3
+    revision = 4
 
     def __init__(self, engine, doc, profiles):
         self.engine, self.doc, self.profiles = engine, doc, profiles
@@ -164,23 +210,38 @@ class Platform:
         return (list(value) if isinstance(value, list) else value), refs, row["id"], "missing or incomparable"
 
     def requirements(self, requirements):
-        for branch in requirements:
-            for field, op, expected in branch:
+        if type(requirements) is not list or not 1 <= len(requirements) <= 1024:
+            raise ValueError("expected 1..1024 alternative paths")
+        fields = self.doc["schema"]["fields"]
+        for index, branch in enumerate(requirements, 1):
+            if type(branch) is not list or not 1 <= len(branch) <= 1024:
+                raise ValueError("expected 1..1024 mandatory terms")
+            grouped = {}
+            for term in branch:
+                if type(term) is not list or len(term) != 3 or type(term[0]) is not str:
+                    raise ValueError("expected [field, operator, required]")
+                field, op, expected = term
                 if field == "invalidCalendar":
                     raise ValueError("reserved field")
-                if field in {"releaseDay", "endDay"}:
-                    calendar_day(expected)
-                if field in {"released", "supportEnd", "ltsScheduled", "ltsHandover", "ltsEnd"}:
-                    if type(expected) is not str or date.fromisoformat(expected).isoformat() != expected:
-                        raise ValueError("expected ISO calendar date")
-                    calendar_day(int(expected.replace("-", "")))
+                kind = operand(op, expected)
+                if fields.get(field) != ("strings" if op == "contains" else kind):
+                    raise ValueError("unknown field or wrong requirement type")
                 if op == "versionAtLeast" and field not in {"version", "minimumPlatform", "libraryVersion"}:
                     raise ValueError("requires a version field")
-                kind = self.doc["schema"]["fields"].get(field)
-                if kind != ("strings" if op == "contains" else check(expected)):
-                    raise ValueError("unknown field or wrong requirement type")
-                if op == "contains" and check(expected) != "string":
-                    raise ValueError("membership needs a string")
+                if field in {"released", "supportEnd", "ltsScheduled", "ltsHandover", "ltsEnd"}:
+                    if date.fromisoformat(expected).isoformat() != expected:
+                        raise ValueError("expected ISO calendar date")
+                    day = calendar_day(int(expected.replace("-", "")))
+                    if field in DAY_FIELDS:
+                        field, expected = DAY_FIELDS[field], day.toordinal()
+                elif field in DAY_FIELDS.values():
+                    expected = calendar_day(expected).toordinal()
+                # Normalize only for validation. Explanations retain the original list and order.
+                value = tuple(expected) if kind == "strings" else expected
+                grouped.setdefault(field, {}).setdefault(op, set()).add(value)
+            for field, tests in grouped.items():
+                if not possible(field, fields[field], tests):
+                    raise ValueError(f"impossible requirements for {field} in path {index}")
         return requirements
 
     def lifecycle(self, id, day, channel="standard", port=None):
