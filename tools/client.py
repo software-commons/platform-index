@@ -34,7 +34,7 @@ def main(args):
         app = open_index()
         if not args:
             result = dict(common=app.engine.describe(), adapter=["resolve", "evaluate", "filter", "lifecycle"],
-                          targets=app.profiles)
+                          adapterRevision=app.revision, targets=app.profiles)
         else:
             operation, raw = args
             data = sys.stdin.buffer.read(1048577) if raw == "-" else raw.encode()

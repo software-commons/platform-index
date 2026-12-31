@@ -161,6 +161,77 @@ class EvidenceBoundaries(unittest.TestCase):
         doc["evidence"][key]["status"] = status
         return Platform(Engine(doc), doc, self.app.profiles)
 
+    def test_windows_channel_is_not_a_servicing_decision(self):
+        app = self.app
+        for op in ("eq", "ne"):
+            for name in ("Modern", "General Availability Channel", "LTSC"):
+                with self.subTest(op=op, name=name):
+                    request = [[["channel", op, name]]]
+                    answer = app.run("evaluate", id="p7ec1", requirements=request)
+                    self.assertEqual(answer["constraints"]["verdict"], "unknown")
+                    term = answer["constraints"]["paths"][0]["constraints"][0]
+                    self.assertIsNone(term["actual"])
+                    self.assertEqual(term["required"], name)
+                    self.assertIn("servicing channel", term["reason"])
+                    self.assertEqual(term["evidence"], ["c-p7ec1-win", "c-p7ec1-build", POLICY])
+                    self.assertEqual(app.run("filter", requirements=request),
+                                     dict(unknown=sorted(app.records), satisfied=[], contradicted=[]))
+        with self.assertRaises(ValueError):
+            app.assess("p7ec1", [[["channel", "eq", True]]])
+        request = [[["channel", "eq", "Modern"]]]
+        for claim in ("c-p7ec1-win", "c-p7ec1-build", POLICY):
+            for state in self.states:
+                blocked = self.variant(claim, state)
+                term = blocked.assess("p7ec1", request)["constraints"]["paths"][0]["constraints"][0]
+                self.assertIn(state, term["reason"])
+                self.assertEqual(term["verdict"], "unknown")
+
+    def test_windows_channel_independent_choices(self):
+        channel = ["channel", "eq", "Modern"]
+        build = ["build", "eq", "26100.1742"]
+        wrong = ["edition", "eq", "Enterprise"]
+        for request, expected in (([[channel, build]], "unknown"), ([[wrong, channel]], "contradicted"),
+                                  ([[channel], [build]], "satisfied"), ([[wrong], [channel]], "unknown")):
+            decision = self.app.assess("p7ec1", request)["constraints"]
+            self.assertEqual(decision["verdict"], expected)
+            self.assertIn("p7ec1", self.app.filter_rows(request)[expected])
+        # A synthetic distinct binding stays comparable even with the identical spelling.
+        doc = deepcopy(self.app.doc)
+        row = next(r for r in doc["records"] if r["id"] == "p018f")
+        row["facts"]["channel"] = dict(value="Modern", evidence=["c-p018f-trix"])
+        app = Platform(Engine(doc), doc, self.app.profiles)
+        self.assertEqual(app.filter_rows([[channel]])["satisfied"], ["p018f"])
+        pair = app.run("compare", left="p018f", right="24H2")
+        self.assertEqual(pair["value"]["channel"], dict(left="Modern", right=None, equal=None))
+        # Do not silently transfer the hold to a distinct synthetic claim revision.
+        doc["evidence"]["c-p7ec1-win"]["revision"] = "2"
+        app = Platform(Engine(doc), doc, self.app.profiles)
+        self.assertEqual(app.filter_rows([[channel]])["satisfied"], ["p018f", "p7ec1"])
+        pair = dict(left="24H2", right="p018f")
+        self.assertEqual(app.run("compare", **pair), app.engine.run("compare", **pair))
+
+    def test_windows_channel_common_observation_and_adapter_comparison(self):
+        app = self.app
+        held = dict(id="p7ec1", field="channel")
+        for name in ("p7ec1", "24h2", "Windows 11 Home 24H2"):
+            result = app.run("inspect", id=name)
+            self.assertEqual(result["value"]["facts"]["channel"],
+                             dict(value="Modern", evidence=["c-p7ec1-win"]))
+            self.assertIn("servicing channel", result["adapter"]["reason"])
+            result = app.run("compare", left=name, right="p7ec1")
+            self.assertEqual(result["adapter"]["revision"], 3)
+            self.assertEqual(result["value"]["channel"], dict(left=None, right=None, equal=None))
+            self.assertIs(result["value"]["build"]["equal"], True)
+            self.assertEqual(result["unknown"].count(held), 1)
+            self.assertEqual(result["status"], "unresolved")
+            raw = app.engine.run("compare", left=name, right="p7ec1")
+            self.assertEqual(raw["value"]["channel"], dict(left="Modern", right="Modern", equal=True))
+            self.assertEqual(result["trace"], raw["trace"])
+        for claim in ("c-p7ec1-win", "c-p7ec1-build", POLICY):
+            app = self.variant(claim, "conflicting")
+            pair = dict(left="p7ec1", right="p7ec1")
+            self.assertEqual(app.run("compare", **pair), app.engine.run("compare", **pair))
+
     def test_policy_for_every_support_profile(self):
         positive = {
             "p78ec": {"host.os": "Windows", "host.cpu": "Arm64",

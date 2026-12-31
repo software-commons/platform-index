@@ -5,6 +5,10 @@ from commons_engine.expressions import evaluate
 from build import POLICY, check
 
 
+CHANNEL_HOLD = "ambiguous channel (lifecycle policy or servicing channel)"
+CHANNEL_SUBJECT = "p7ec1"
+
+
 def group(op, values):
     if not values or len(values) > 1024:
         raise ValueError("expected 1..1024 terms")
@@ -88,6 +92,8 @@ def paths(alternatives, lookup):
 
 
 class Platform:
+    revision = 3
+
     def __init__(self, engine, doc, profiles):
         self.engine, self.doc, self.profiles = engine, doc, profiles
         self.records = {r["id"]: r for r in doc["records"]}
@@ -130,6 +136,12 @@ class Platform:
         return sorted(k for k, r in self.records.items()
                       if name.casefold() in {s.casefold() for s in [r["label"], *r["aliases"]]})
 
+    def channel_held(self, row):
+        # Limit the hold to the disputed field binding, independent of spelling.
+        return (row["id"] == CHANNEL_SUBJECT and "channel" in row["facts"]
+                and "c-p7ec1-win" in row["facts"]["channel"]["evidence"]
+                and self.doc["evidence"]["c-p7ec1-win"]["revision"] == "1")
+
     def fact(self, row, field):
         if field not in row["facts"]:
             raise ValueError("unknown field " + str(field))
@@ -140,6 +152,8 @@ class Platform:
         state = self.unavailable(refs)
         if state:
             return None, refs, row["id"], state
+        if field == "channel" and self.channel_held(row):
+            return None, refs, row["id"], CHANNEL_HOLD
         # Distribution means Linux distribution of this exact release, never its guests.
         if (field == "distribution" and fact["value"] is None and fact["evidence"] == [POLICY]
                 and row["facts"]["kind"]["value"] == "release"):
@@ -267,7 +281,38 @@ class Platform:
         if operation == "find" or any(k in args and args[k] not in self.records
                                       for k in ("id", "left", "right")):
             self.require_names()
-        return self.engine.run(operation, **args)
+        result = self.engine.run(operation, **args)
+        if operation in {"inspect", "compare"} and result["value"] is not None:
+            self.guard_channel(result, args)
+        return result
+
+    def guard_channel(self, result, args):
+        """Mark the original observation on inspect. Withhold it from comparisons."""
+        value = result["value"]
+        if result["operation"] == "inspect":
+            if not self.channel_held(value):
+                return
+        else:
+            if "channel" not in value:
+                return
+            pair = value["channel"]
+            held = False
+            for side in ("left", "right"):
+                if pair[side] is None:
+                    continue
+                # The reader already required a unique ID and available premises.
+                key, = self.resolve(args[side])
+                if self.channel_held(self.records[key]):
+                    pair[side] = pair["equal"] = None
+                    held = True
+            if not held:
+                return
+            result["unknown"].append(dict(id=CHANNEL_SUBJECT, field="channel"))
+            result["unknown"].sort(key=lambda item: (item["id"], item["field"]))
+            if result["status"] != "conflicting":
+                result["status"] = "unresolved"
+        result["adapter"] = dict(revision=self.revision, id=CHANNEL_SUBJECT, field="channel",
+                                 reason=CHANNEL_HOLD)
 
     def filter_rows(self, requirements):
         self.requirements(requirements)
